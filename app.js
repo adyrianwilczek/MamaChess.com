@@ -28,6 +28,9 @@ function renderLessons(){
  $$("[data-lesson]").forEach(b=>b.onclick=()=>lesson(+b.dataset.lesson));
 }
 
+// Renderuj katalog lekcji od razu po załadowaniu aplikacji.
+renderLessons();
+
 function makeLessonChallenge(id,step){
  const game=new Chess();const plies=Math.min(2*(id*3+step+1),100);
  for(let n=0;n<plies&&!game.isGameOver();n++){const moves=game.moves({verbose:true});if(!moves.length)break;game.move(moves[(id*17+step*11+n*7)%moves.length])}
