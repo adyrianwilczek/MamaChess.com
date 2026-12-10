@@ -94,3 +94,20 @@ body{background:#f4f6f9}
 .lesson-instruction small{display:block;position:absolute;transform:translateY(31px);font-size:10px;color:#929bad}
 .lesson-board .square{font-size:clamp(22px,4vw,43px)}
 @media(max-width:760px){.profile-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-hero{gap:13px;padding:17px}.profile-avatar-large{width:58px;height:58px;flex-basis:58px;border-radius:17px}.profile-identity h2{font-size:20px}.profile-progress-panel{align-items:flex-start}.profile-progress{flex-basis:100%}.lesson-board{width:min(100%,calc(100vw - 90px))}.lesson-instruction{gap:9px}}
+
+/* Solid chessmen: local glyphs, no remote image dependencies */
+.piece-glyph{position:relative;z-index:1;display:block;font-family:"DejaVu Sans","Segoe UI Symbol","Noto Sans Symbols 2",serif;font-size:clamp(29px,5vw,51px);line-height:1;transform:translateY(-1px);pointer-events:none;user-select:none}
+.piece-glyph.piece-white{color:#fff;-webkit-text-stroke:1.35px #263247;text-shadow:0 2px 2px #17202a70}
+.piece-glyph.piece-black{color:#182337;-webkit-text-stroke:.35px #080f1c;text-shadow:0 2px 2px #17202a55}
+.square.legal-target{isolation:isolate}
+.move-dot{position:absolute;z-index:4;width:27%;height:27%;border-radius:50%;background:#233b2c88;pointer-events:none}
+.square.dark .move-dot{background:#f8f2d9c9}
+.move-capture{position:absolute;z-index:4;inset:5%;border:5px solid #263d2dba;border-radius:50%;pointer-events:none}
+.square.dark .move-capture{border-color:#fff1cddd}
+.square .coord{z-index:5}
+.lesson-board-modal{width:min(650px,100%)}
+.lesson-instruction-text{font-size:13px;line-height:1.65;color:#647188;margin:0 0 12px}
+.lesson-board{width:min(100%,460px);aspect-ratio:1/1;margin:13px auto 16px}
+.lesson-board .square{font-size:clamp(22px,4vw,43px)}
+.lesson-footer{font-size:11px;color:#8590a1;margin-top:8px}
+@media(max-width:760px){.lesson-board{width:min(100%,calc(100vw - 90px))}.piece-glyph{font-size:clamp(26px,7vw,39px)}}
