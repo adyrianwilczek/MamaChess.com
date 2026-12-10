@@ -2,3 +2,68 @@
 /* Fixed square board geometry */
 .chessboard{width:min(100%,480px);aspect-ratio:1/1;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}.square{width:100%;height:100%;min-width:0;min-height:0;aspect-ratio:1/1;line-height:1;overflow:hidden}
 .lesson-modal{width:min(560px,100%);max-height:90vh;overflow:auto}.lesson-progress{height:7px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:17px 0 23px}.lesson-progress span{display:block;height:100%;background:#d5a94f;transition:width .2s}.lesson-step{font-size:10px;font-weight:800;letter-spacing:1px;color:#a1844c}.lesson-prompt{font:700 22px 'Playfair Display';line-height:1.35;margin:18px 0}.lesson-options{display:grid;gap:9px;margin:17px 0}.lesson-option{background:#fff;border:2px solid #e8ebf1;border-radius:10px;padding:14px;text-align:left;font:600 13px 'DM Sans';cursor:pointer}.lesson-option:hover{border-color:#c8ad75;background:#fffdf8}.lesson-option.correct{border-color:#55ae85;background:#eff9f3}.lesson-option.incorrect{border-color:#d98776;background:#fff2ef}.lesson-feedback{padding:13px;border-radius:9px;background:#f4f6f9;font-size:12px;line-height:1.55;margin:15px 0}.lesson-feedback.good{background:#edf8f1;color:#267b58}.lesson-feedback.bad{background:#fff2ef;color:#a64e3e}.lesson-footer{display:flex;justify-content:space-between;align-items:center;gap:12px}.lesson-xp{color:#b18a42;font-size:11px;font-weight:800}.course-card .lesson-number{float:right;color:#a4adba;font-size:10px;font-weight:700}.course-card .course-progress{height:5px;background:#edf0f4;border-radius:10px;margin-top:12px;overflow:hidden}.course-card .course-progress span{display:block;height:100%;background:#d5a94f}.course-card .tag{display:inline-block;margin-bottom:8px}@media(max-width:760px){.chessboard{width:min(100%,calc(100vw - 120px))}.square .coord{font-size:7px}.lesson-modal{padding:21px}.lesson-prompt{font-size:19px}}
+/* MamaChess visual refresh */
+:root{--board-light:#eee5d5;--board-dark:#78927c;--board-frame:#27364d;--gold-soft:#f7f0e2}
+body{background:#f4f6f9}
+.sidebar{background:linear-gradient(180deg,#111d34 0%,#172642 100%);box-shadow:8px 0 30px #15233a12}
+.brand-icon{border:1px solid #465574;background:linear-gradient(145deg,#2c3d5d,#1b2b49)}
+.nav-item{transition:background .18s,color .18s,transform .18s}
+.nav-item:active{transform:translateX(2px)}
+.stat-card,.panel,.activity-card,.course-card,.opening-card{border-radius:16px;box-shadow:0 5px 22px #1c2b4510;transition:transform .18s,box-shadow .18s}
+.stat-card:hover,.course-card:hover,.opening-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px #1c2b4515}
+.primary-button,.secondary-button{border-radius:9px;min-height:40px;font-weight:700;transition:transform .15s,filter .15s}
+.primary-button{background:linear-gradient(135deg,#bd9140,#d8b45f);box-shadow:0 4px 12px #bd914033}
+.primary-button:hover,.secondary-button:hover{filter:brightness(1.03);transform:translateY(-1px)}
+.chessboard{width:min(100%,520px);aspect-ratio:1/1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:0;padding:0;border:8px solid var(--board-frame);border-radius:7px;background:var(--board-frame);box-shadow:0 12px 32px #1c2a401f,0 2px 5px #1c2a4020;overflow:hidden}
+.square{position:relative;display:grid;place-items:center;min-width:0;min-height:0;width:100%;height:100%;aspect-ratio:1/1;border:0;border-radius:0;padding:0;line-height:1;overflow:hidden;font-family:"Noto Sans Symbols 2","DejaVu Sans",serif;font-size:clamp(23px,4.2vw,48px);cursor:pointer;transition:filter .12s}
+.square.light{background:var(--board-light)}
+.square.dark{background:var(--board-dark)}
+.square:focus-visible{outline:3px solid #e1b54f;outline-offset:-3px;z-index:2}
+.piece{display:block;line-height:1;user-select:none;transform:translateY(-1px)}
+.piece-white{color:#fffdf6;-webkit-text-stroke:1px #555d60;text-shadow:0 2px 1px #26323b66,0 4px 5px #1c273633;filter:drop-shadow(0 1px 1px #fff8)}
+.piece-black{color:#202a35;-webkit-text-stroke:.45px #111923;text-shadow:0 2px 2px #ffffff55,0 4px 5px #15202b33}
+.square.selected{box-shadow:inset 0 0 0 4px #e6b94f}
+.square.puzzle-selected{box-shadow:inset 0 0 0 4px #e6b94f}
+.square .coord{position:absolute;font:800 9px "DM Sans",sans-serif;z-index:1;pointer-events:none;opacity:.82}
+.square .coord.rank{left:4px;top:3px}
+.square .coord.file{right:4px;bottom:2px}
+.square.light .coord{color:#617064}.square.dark .coord{color:#f7f4ec}
+.course-grid-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lesson-group{margin:0 0 30px}
+.lesson-group-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 13px;padding-bottom:10px;border-bottom:1px solid var(--line);font-weight:800;font-size:14px}
+.lesson-group-heading small{font-size:10px;color:var(--muted);font-weight:600}
+.course-card.completed{border-color:#d8e9df;background:linear-gradient(160deg,#fff,#fbfefc)}
+.course-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.lesson-number{font-size:9px;letter-spacing:1px;color:#929bad;font-weight:800}
+.lesson-state{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#f1f3f6;color:#9aa3b1;font-size:12px}
+.completed .lesson-state{background:#e8f5ed;color:#34865f}
+.achievement-summary{display:flex;align-items:center;gap:25px;margin:20px 0}
+.achievement-summary strong{display:block;font:700 28px "Playfair Display";margin-top:5px}
+.achievement-meter{height:9px;flex:1;background:#edf0f4;border-radius:99px;overflow:hidden}
+.achievement-meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd9140,#e4c477);border-radius:99px;transition:width .25s}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.achievement-card{display:flex;align-items:center;gap:14px;padding:17px;background:#fff;border:1px solid var(--line);border-radius:14px;min-width:0}
+.achievement-card.earned{border-color:#e5d6b4;background:linear-gradient(130deg,#fff,#fffcf5)}
+.achievement-card.locked{opacity:.68}
+.achievement-icon{width:48px;height:48px;flex:0 0 48px;display:grid;place-items:center;background:#f5f1e8;border-radius:13px;font-size:25px}
+.achievement-card h3{margin:0 0 4px;font:700 15px "Playfair Display"}
+.achievement-card p{margin:0 0 6px;color:var(--muted);font-size:11px;line-height:1.45}
+.achievement-card small{font-size:8px;letter-spacing:1px;font-weight:800;color:#9b814e}
+.achievement-lock{margin-left:auto;color:#b38d4b;font-size:17px}
+.lesson-modal{width:min(560px,100%);padding:28px;border-radius:18px}
+.lesson-experience{border:1px solid #eee8dc}
+.lesson-modal-top{display:flex;justify-content:space-between;align-items:center}
+.lesson-kind{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#b18a42;margin:13px 0 5px}
+.lesson-prompt{font:700 23px "Playfair Display";line-height:1.35;color:#1d2940;margin:8px 0 19px}
+.lesson-option{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 13px;border:2px solid #e8ebf1;border-radius:11px;background:#fff;color:#27344b;transition:border .15s,background .15s}
+.lesson-option .option-letter{width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;border-radius:8px;background:#f1f3f6;color:#738095;font-size:11px;font-weight:800}
+.lesson-option.chosen{border-color:#c4a15b;background:#fffcf5}
+.lesson-option.correct{border-color:#55ae85;background:#eff9f3}
+.lesson-option.incorrect{border-color:#d98776;background:#fff2ef}
+.lesson-option:disabled{cursor:default}
+.lesson-count{font-size:11px;color:var(--muted);font-weight:700}
+.lesson-result{text-align:center;padding:36px}
+.result-medal{width:72px;height:72px;margin:0 auto 17px;border-radius:22px;display:grid;place-items:center;background:#f7f0e2;color:#b18a42;font-size:37px}
+.result-xp{font-weight:800;color:#b18a42;margin:15px 0 20px}
+@media(max-width:1100px){.course-grid-inner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.course-grid-inner,.achievement-grid{grid-template-columns:1fr}.achievement-summary{gap:14px}.chessboard{width:min(100%,calc(100vw - 100px));border-width:5px}.square{font-size:clamp(21px,7vw,39px)}.square .coord{font-size:7px}.lesson-modal{padding:21px}.lesson-prompt{font-size:19px}}
