@@ -67,3 +67,30 @@ body{background:#f4f6f9}
 .result-xp{font-weight:800;color:#b18a42;margin:15px 0 20px}
 @media(max-width:1100px){.course-grid-inner{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.course-grid-inner,.achievement-grid{grid-template-columns:1fr}.achievement-summary{gap:14px}.chessboard{width:min(100%,calc(100vw - 100px));border-width:5px}.square{font-size:clamp(21px,7vw,39px)}.square .coord{font-size:7px}.lesson-modal{padding:21px}.lesson-prompt{font-size:19px}}
+
+/* Professional filled pieces, move dots, and player profile */
+.piece-image{display:block;width:86%;height:86%;object-fit:contain;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 2px #17202a55)}
+.piece-white{filter:drop-shadow(0 2px 1px #17202a66) drop-shadow(0 0 1px #fff)}
+.piece-black{filter:drop-shadow(0 2px 1px #17202a88)}
+.square.legal-target{isolation:isolate}
+.move-dot{position:absolute;width:27%;height:27%;border-radius:50%;background:#24382e65;pointer-events:none;z-index:2}
+.square.dark .move-dot{background:#f4f3df8a}
+.move-capture{position:absolute;inset:5%;border:5px solid #263d2d8c;border-radius:50%;pointer-events:none;z-index:2}
+.square.dark .move-capture{border-color:#f8f2d8c9}
+.profile-mini{width:100%;border:0;background:transparent;color:inherit;text-align:left;display:flex;align-items:center;gap:11px;padding:12px 8px;border-radius:10px;cursor:pointer}
+.profile-mini:hover{background:#ffffff12}.profile-mini>span{margin-left:auto;font-size:20px;color:#aab4c8}
+.profile-hero{display:flex;align-items:center;gap:22px;padding:25px;margin:20px 0;background:linear-gradient(115deg,#fff 0%,#fbf7ee 100%)}
+.profile-avatar-large{width:76px;height:76px;flex:0 0 76px;border-radius:23px;display:grid;place-items:center;background:linear-gradient(145deg,#263a5d,#17243c);color:#e8c77d;font:700 34px "Playfair Display";box-shadow:0 8px 20px #1c2b4522}
+.profile-identity h2{margin:8px 0 4px;font:700 25px "Playfair Display"}.profile-identity p{margin:0}
+.profile-xp{margin-left:auto;text-align:right}.profile-xp strong{display:block;font:700 30px "Playfair Display";color:#b18a42}.profile-xp small{font-size:9px;font-weight:800;letter-spacing:1px;color:#8993a3}
+.profile-stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.profile-stat{padding:19px;display:grid;gap:5px}.profile-stat>span{font-size:22px}.profile-stat>small{font-size:9px;letter-spacing:1px;font-weight:800;color:#8b95a5}.profile-stat strong{font:700 27px "Playfair Display";color:#1e2b43}.profile-stat em{font-size:10px;color:#929bad;font-style:normal}
+.profile-progress-panel{margin-top:15px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}.profile-progress-panel>div:first-child{min-width:170px}.profile-progress-panel h2{font:700 20px "Playfair Display";margin:5px 0}
+.profile-progress{height:9px;flex:1;min-width:100px;border-radius:20px;background:#edf0f4;overflow:hidden}.profile-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#bd9140,#e4c477);transition:width .25s}
+.lesson-board-modal{width:min(650px,100%)}.lesson-board{width:min(100%,460px);aspect-ratio:1/1;margin:13px auto 16px}
+.lesson-instruction{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px auto 12px}
+.move-coordinate{min-width:45px;padding:9px 13px;border-radius:9px;background:#f0f2f5;color:#26344c;font-size:18px;font-weight:800;text-align:center}
+.target-coordinate{background:#f7f0e2;color:#987438}.move-arrow{font-size:19px;color:#a78a54}
+.lesson-instruction small{display:block;position:absolute;transform:translateY(31px);font-size:10px;color:#929bad}
+.lesson-board .square{font-size:clamp(22px,4vw,43px)}
+@media(max-width:760px){.profile-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-hero{gap:13px;padding:17px}.profile-avatar-large{width:58px;height:58px;flex-basis:58px;border-radius:17px}.profile-identity h2{font-size:20px}.profile-progress-panel{align-items:flex-start}.profile-progress{flex-basis:100%}.lesson-board{width:min(100%,calc(100vw - 90px))}.lesson-instruction{gap:9px}}
