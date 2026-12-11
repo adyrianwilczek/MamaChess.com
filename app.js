@@ -31,11 +31,18 @@ function renderLessons(){
 // Renderuj katalog lekcji od razu po załadowaniu aplikacji.
 renderLessons();
 
+const lessonScenarios=[
+ {fen:"4k3/8/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1",from:"a2",to:"a3",prompt:"Rusz się pionkiem z a2 na a3.",hint:"Wybierz pionka na a2, a potem pole a3."},
+ {fen:"4k3/8/8/8/8/8/8/R6K w - - 0 1",from:"a1",to:"e1",prompt:"Czy potrafisz dostrzec szacha? Daj szacha wieżą.",hint:"Przesuń wieżę po pierwszej linii. Czy po ruchu atakuje króla?"},
+ {fen:"b6k/8/8/8/8/8/7K/R7 w - - 0 1",from:"a1",to:"a8",prompt:"Zaatakuj mi gońca i go zbij!",hint:"Biały król stoi na h2, wieża na a1, a czarny goniec na a8."},
+ {fen:"q6k/8/8/8/8/8/7K/R7 w - - 0 1",from:"a1",to:"a8",prompt:"Widzisz drogę do zbicia hetmana?",hint:"Hetman przeciwnika stoi na a8. Znajdź drogę wieży."}
+];
 function makeLessonChallenge(id,step){
- const game=new Chess();const plies=Math.min(2*(id*3+step+1),100);
- for(let n=0;n<plies&&!game.isGameOver();n++){const moves=game.moves({verbose:true});if(!moves.length)break;game.move(moves[(id*17+step*11+n*7)%moves.length])}
- if(game.turn()!=="w"||game.isGameOver())game.reset();
- const moves=game.moves({verbose:true});return {game,move:moves[(id*5+step*3+Math.floor(id/4))%moves.length]};
+ const spec=lessonScenarios[(id+step-1)%lessonScenarios.length];
+ const game=new Chess(spec.fen);
+ const move=game.moves({square:spec.from,verbose:true}).find(m=>m.to===spec.to);
+ if(!move){console.error("Niepoprawny scenariusz lekcji",spec);return makeLessonChallenge(1,0)}
+ return {game,move,prompt:spec.prompt,hint:spec.hint};
 }
 
 function finishLesson(id,overlay,scoreText){
@@ -47,18 +54,18 @@ function finishLesson(id,overlay,scoreText){
 function pawnLesson(id){
  const game=new Chess();let from=null,done=false;
  const overlay=document.createElement("div");overlay.className="lesson-overlay";
- overlay.innerHTML='<div class="lesson-modal lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-step">LEKCJA 01 · RUCH PIONKA</div><div class="lesson-progress"><span style="width:15%"></span></div><div class="lesson-kind">ZADANIE PRAKTYCZNE</div><h2 class="lesson-prompt">Wykonaj ruch pionkiem.</h2><p class="lesson-instruction-text">Kliknij dowolnego białego pionka, a potem pole, na które chcesz go przesunąć. Kropki pokażą dozwolone ruchy.</p><div class="lesson-board chessboard"></div><div class="lesson-feedback" aria-live="polite"></div><div class="lesson-footer"><span>Wykonaj jeden legalny ruch pionkiem.</span></div></div>';
+ overlay.innerHTML='<div class="lesson-modal lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-step">LEKCJA 01 · RUCH PIONKA</div><div class="lesson-progress"><span style="width:15%"></span></div><div class="lesson-kind">ZADANIE PRAKTYCZNE</div><h2 class="lesson-prompt">Rusz się pionkiem z a2 na a3.</h2><p class="lesson-instruction-text">Kliknij pionka na a2, a następnie pole a3. Kropka pokaże właściwe pole.</p><div class="lesson-board chessboard"></div><div class="lesson-feedback" aria-live="polite"></div><div class="lesson-footer"><span>Wykonaj jeden legalny ruch pionkiem.</span></div></div>';
  document.body.append(overlay);const board=overlay.querySelector(".lesson-board"),feedback=overlay.querySelector(".lesson-feedback");
  const close=()=>{selected=null;overlay.remove()};overlay.querySelector(".modal-close").onclick=close;
  function draw(){selected=from;const legal=from?game.moves({square:from,verbose:true}):[];board.innerHTML=boardHTML(game,null,legal);board.querySelectorAll("[data-sq]").forEach(s=>s.onclick=()=>click(s.dataset.sq))}
  function click(sq){
   if(done)return;
   if(from){const move=game.moves({square:from,verbose:true}).find(m=>m.to===sq);
-   if(move){game.move({from:move.from,to:move.to,promotion:"q"});done=true;selected=null;finishLesson(id,overlay,"Pionek wykonał legalny ruch. Tak właśnie zaczyna się partia!");return}
+   if(move&&move.from==="a2"&&move.to==="a3"){game.move({from:move.from,to:move.to,promotion:"q"});done=true;selected=null;finishLesson(id,overlay,"Pionek wykonał legalny ruch. Tak właśnie zaczyna się partia!");return}
   }
   const piece=game.get(sq);
   if(piece&&piece.color==="w"&&piece.type==="p"){from=sq;feedback.textContent="Dobrze! Teraz wybierz jedną z kropek.";feedback.className="lesson-feedback good"}
-  else{from=null;feedback.textContent="Wybierz białego pionka. Inne figury zostawiamy na razie w spokoju.";feedback.className="lesson-feedback bad"}
+  else{from=null;feedback.textContent="Wybierz pionka stojącego na a2.";feedback.className="lesson-feedback bad"}
   draw();
  }
  draw();
@@ -67,10 +74,10 @@ function lesson(id){
  if(id===0){pawnLesson(id);return}
  let step=0,score=0,challenge=makeLessonChallenge(id,0),chosenFrom=null,finished=false;
  const overlay=document.createElement("div");overlay.className="lesson-overlay";
- overlay.innerHTML='<div class="lesson-modal lesson-experience lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-modal-top"><span class="lesson-step"></span><span class="lesson-xp">+10 XP</span></div><div class="lesson-progress"><span></span></div><div class="lesson-kind">TRENING NA SZACHOWNICY</div><h2 class="lesson-prompt">Wykonaj wskazany ruch.</h2><div class="lesson-instruction"></div><div class="lesson-board chessboard"></div><div class="lesson-feedback" hidden aria-live="polite"></div><div class="lesson-footer"><span class="lesson-count"></span><button class="primary-button" disabled>Wybierz figurę</button></div></div>';
+ overlay.innerHTML='<div class="lesson-modal lesson-experience lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-modal-top"><span class="lesson-step"></span><span class="lesson-xp">+10 XP</span></div><div class="lesson-progress"><span></span></div><div class="lesson-kind">ZADANIE PRAKTYCZNE</div><h2 class="lesson-prompt"></h2><div class="lesson-instruction"></div><div class="lesson-board chessboard"></div><div class="lesson-feedback" hidden aria-live="polite"></div><div class="lesson-footer"><span class="lesson-count"></span><button class="primary-button" disabled>Wybierz figurę</button></div></div>';
  document.body.append(overlay);const close=()=>{selected=null;overlay.remove()};overlay.querySelector(".modal-close").onclick=close;
  const stepLabel=overlay.querySelector(".lesson-step"),board=overlay.querySelector(".lesson-board"),instruction=overlay.querySelector(".lesson-instruction"),feedback=overlay.querySelector(".lesson-feedback"),btn=overlay.querySelector(".lesson-footer button"),progress=overlay.querySelector(".lesson-progress span"),count=overlay.querySelector(".lesson-count");
- function render(){selected=chosenFrom;stepLabel.textContent="LEKCJA "+String(id+1).padStart(2,"0")+" · RUCH "+(step+1)+"/3";progress.style.width=(step/3*100)+"%";count.textContent=score+" / 3 ruchy";const m=challenge.move;instruction.innerHTML='<span class="move-coordinate">'+m.from+'</span><span class="move-arrow">→</span><span class="move-coordinate target-coordinate">'+m.to+'</span><small>Przesuń figurę na wskazane pole</small>';const legal=chosenFrom?challenge.game.moves({square:chosenFrom,verbose:true}):[];board.innerHTML=boardHTML(challenge.game,null,legal);board.querySelectorAll("[data-sq]").forEach(s=>s.onclick=()=>lessonBoardClick(s.dataset.sq));feedback.hidden=true;btn.disabled=true;btn.textContent=chosenFrom?"Wybierz pole":"Wybierz figurę"}
+ function render(){selected=chosenFrom;stepLabel.textContent="LEKCJA "+String(id+1).padStart(2,"0")+" · RUCH "+(step+1)+"/3";progress.style.width=(step/3*100)+"%";count.textContent=score+" / 3 ruchy";const m=challenge.move;overlay.querySelector(".lesson-prompt").textContent=challenge.prompt;instruction.textContent=challenge.hint;const legal=chosenFrom?challenge.game.moves({square:chosenFrom,verbose:true}):[];board.innerHTML=boardHTML(challenge.game,null,legal);board.querySelectorAll("[data-sq]").forEach(s=>s.onclick=()=>lessonBoardClick(s.dataset.sq));feedback.hidden=true;btn.disabled=true;btn.textContent=chosenFrom?"Wybierz pole":"Wybierz figurę"}
  function lessonBoardClick(sq){if(finished)return;if(chosenFrom){const legal=challenge.game.moves({square:chosenFrom,verbose:true}),candidate=legal.find(m=>m.to===sq);if(candidate){if(candidate.from===challenge.move.from&&candidate.to===challenge.move.to){challenge.game.move({from:candidate.from,to:candidate.to,promotion:"q"});score++;step++;if(step===3)complete();else{challenge=makeLessonChallenge(id,step);chosenFrom=null;render()}}else{chosenFrom=null;render();feedback.hidden=false;feedback.className="lesson-feedback bad";feedback.textContent="Spróbuj wykonać ruch pokazany nad planszą."}}else{const pc=challenge.game.get(sq);chosenFrom=pc&&pc.color==="w"?sq:null;render()}}else{const pc=challenge.game.get(sq);if(pc&&pc.color==="w"){chosenFrom=sq;render()}}}
  function complete(){finished=true;selected=null;const firstCompletion=!p.done.includes(id);if(firstCompletion){p.done.push(id);p.lessons=p.done.length;p.xp+=10;practice();save()}overlay.innerHTML='<div class="lesson-modal lesson-result"><div class="result-medal">♛</div><span class="tag">TRENING UKOŃCZONY</span><h2>Wszystkie ruchy wykonane!</h2><p>Poprawnie wykonane ruchy: <b>'+score+' / 3</b></p><div class="result-xp">+'+(firstCompletion?10:0)+' XP</div><button class="primary-button close-result">Wróć do kursu</button></div>';overlay.querySelector(".close-result").onclick=()=>{close();renderLessons()}}
  render();
