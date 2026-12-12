@@ -33,32 +33,87 @@ function renderLessons(){
 // Renderuj katalog lekcji od razu po załadowaniu aplikacji.
 renderLessons();
 
-function fenFromPieces(pieces){
+function fenFromPieces(pieces,turn="w",castling="-",ep="-"){
  const board=Array.from({length:8},()=>Array(8).fill(""));
  for(const [sq,color,type] of pieces){const file=sq.charCodeAt(0)-97,rank=Number(sq[1])-1;board[rank][file]=color==="w"?type.toUpperCase():type}
  const rows=board.slice().reverse().map(row=>{let out="",empty=0;for(const cell of row){if(!cell)empty++;else{if(empty){out+=empty;empty=0}out+=cell}}if(empty)out+=empty;return out});
- return rows.join("/")+" w - - 0 1";
+ return rows.join("/")+" "+turn+" "+castling+" "+ep+" 0 1";
 }
 function lessonTask(id){
- const title=lessons[id].title.toLowerCase();
- let piece="n",from="b1",to="c3",prompt="Przesuń skoczka z b1 na c3.",why="Skoczek porusza się dwa pola w jednym kierunku i jedno w bok. Może przeskakiwać inne figury.";
- if(/pion|pierwszy ruch|promoc|en passant|wolny pionek/.test(title)){piece="p";from="e2";to="e4";prompt="Przesuń pionka z e2 na e4.";why="Pionek ze swojego pola początkowego może ruszyć o jedno albo dwa wolne pola do przodu."}
- else if(/wież|otwarta kolumna|korytarz/.test(title)){piece="r";from="a1";to="a4";prompt="Przesuń wieżę z a1 na a4.";why="Wieża porusza się po rzędach i kolumnach. Nie przeskakuje innych figur."}
- else if(/gońc|para gońców/.test(title)){piece="b";from="c1";to="f4";prompt="Przesuń gońca z c1 na f4.";why="Goniec porusza się wyłącznie po przekątnych i pozostaje na tym samym kolorze pól."}
- else if(/skocz|notacja n|widełki/.test(title)){piece="n";from="b1";to="c3";prompt="Przesuń skoczka z b1 na c3.";why="Skoczek wykonuje ruch w kształcie litery L i jako jedyna figura przeskakuje inne figury."}
- else if(/hetman/.test(title)){piece="q";from="d1";to="d4";prompt="Przesuń hetmana z d1 na d4.";why="Hetman łączy ruch wieży i gońca: porusza się po liniach prostych i przekątnych."}
- else if(/król|roszad|bezpieczeństwo/.test(title)){piece="k";from="e1";to="e2";prompt="Przesuń króla z e1 na e2.";why="Król porusza się o jedno pole w dowolnym kierunku, ale nie może wejść na pole atakowane."}
- else if(/szach|mat|pat/.test(title)){piece="r";from="e1";to="e7";prompt="Daj szacha wieżą: przesuń ją z e1 na e7.";why="Wieża na e7 atakuje króla na e8 wzdłuż kolumny. Szach oznacza, że król jest atakowany."}
- else if(/centrum|rozwój|otwarcie|obrona|gambit|partia/.test(title)){piece="p";from="e2";to="e4";prompt="Zajmij centrum: przesuń pionka z e2 na e4.";why="Ruch e4 zajmuje centrum i otwiera drogę gońcowi oraz hetmanowi."}
- else if(/wymiana|wartość/.test(title)){piece="r";from="a1";to="a4";prompt="Aktywuj wieżę ruchem z a1 na a4.";why="Wieża jest zwykle warta około pięciu punktów. Warto porównywać wartość figur przed wymianą."}
- else if(/legalny ruch|fair play/.test(title)){piece="n";from="b1";to="c3";prompt="Wykonaj legalny ruch skoczkiem z b1 na c3.";why="Legalny ruch nie może zostawić własnego króla pod szachem. Szachownica pokazuje tylko dozwolone pola."}
- else if(/ofiara|tempo|planowanie|obrona figury|aktywna figura/.test(title)){piece="q";from="d1";to="d4";prompt="Popraw pozycję hetmana: przesuń go z d1 na d4.";why="Przed ruchem sprawdź, czy figura będzie bezpieczna i czy ruch tworzy konkretną groźbę."}
- const pieces=piece==="k"?[["e1","w","k"],["h8","b","k"]]:/szach|mat|pat/.test(title)?[["h1","w","k"],["e8","b","k"],["e1","w","r"]]:[["h1","w","k"],["h8","b","k"],[from,"w",piece]];
- const fen=fenFromPieces(pieces),game=new Chess(fen);
- const move=game.moves({square:from,verbose:true}).find(m=>m.to===to);
- if(!move)throw new Error("Invalid task for lesson "+id+" "+fen+" "+from+to);
- return {game,move,prompt,why,from,to,piece};
+ const T=(from,to,prompt,why,extra=[],turn="w",castle="-",ep="-",wk="h1",bk="h8",promotion=false)=>{
+  const pieces=[[wk,"w","k"],[bk,"b","k"],...extra];
+  const game=new Chess(fenFromPieces(pieces,turn,castle,ep));
+  const move=game.moves({square:from,verbose:true}).find(m=>m.to===to&&(!promotion||m.promotion==="q"));
+  if(!move)throw new Error("Niepoprawne zadanie lekcji "+(id+1)+": "+from+"-"+to+" / "+fenFromPieces(pieces,turn,castle,ep));
+  return {game,move,prompt,why,from,to};
+ };
+ const P="p",N="n",B="b",R="r",Q="q",K="k";
+ const tasks=[
+  ()=>T("e2","e4","Przesuń pionka z e2 na e4.","Pionek z pola początkowego może ruszyć o jedno albo dwa wolne pola.",[["e2","w",P]]),
+  ()=>T("b1","c3","Rozwiń skoczka z b1 na c3.","Skoczek wykonuje ruch w kształcie litery L i może przeskakiwać figury.",[["b1","w",N]]),
+  ()=>T("c1","f4","Ustaw gońca na przekątnej: c1-f4.","Goniec porusza się po przekątnych. Droga do f4 jest wolna.",[["c1","w",B]]),
+  ()=>T("e2","e3","Przesuń pionka z e2 na e3.","Pionek porusza się do przodu, nigdy do tyłu.",[["e2","w",P]]),
+  ()=>T("e2","e4","Wykonaj pierwszy ruch pionkiem: e2-e4.","Pionek na swojej pozycji początkowej może przejść o dwa pola, jeśli oba są wolne.",[["e2","w",P]]),
+  ()=>T("e4","d5","Zbij pionkiem: e4xd5.","Pionek bije po skosie o jedno pole. Nie bije prosto.",[["e4","w",P],["d5","b",P]]),
+  ()=>T("a1","a4","Przesuń wieżę z a1 na a4.","Wieża porusza się po rzędach i kolumnach.",[["a1","w",R]]),
+  ()=>T("c1","f4","Przesuń gońca z c1 na f4.","Goniec porusza się wyłącznie po przekątnych.",[["c1","w",B]]),
+  ()=>T("b1","c3","Wykonaj ruch skoczkiem: b1-c3.","Skoczek przemieszcza się o dwa pola i jedno w bok.",[["b1","w",N]]),
+  ()=>T("b1","c3","Przesuń skoczka z b1 na c3.","Ruch skoczka przypomina literę L.",[["b1","w",N]]),
+  ()=>T("d1","d4","Przesuń hetmana z d1 na d4.","Hetman łączy ruch wieży i gońca.",[["d1","w",Q]]),
+  ()=>T("e1","e2","Przesuń króla z e1 na e2.","Król porusza się o jedno pole w dowolnym kierunku, ale nie może wejść pod szacha.",[["e1","w",K]],"w","-","-","e1","h8"),
+  ()=>T("c3","e4","Daj szacha ruchem skoczka: c3-e4.","Po ruchu skoczek na e4 atakuje króla na f6.",[["c3","w",N]],"w","-","-","h1","f6"),
+  ()=>T("g6","g7","Znajdź mata: hetman g6-g7.","Hetman daje mata królowi w rogu. Białego króla ustawiono tak, by chronił hetmana na g7.",[["g6","w",Q]],"w","-","-","f6","h8"),
+  ()=>T("b1","c3","Wykonaj legalny ruch skoczkiem: b1-c3.","Pat to sytuacja bez legalnego ruchu, gdy król nie jest szachowany. Tutaj ćwiczysz rozpoznawanie legalnych ruchów.",[["b1","w",N]]),
+  ()=>T("e1","e2","Wykonaj spokojny ruch królem: e1-e2.","Pat oznacza remis, a nie zwycięstwo. Król nadal musi wykonywać legalne ruchy.",[["e1","w",K]],"w","-","-","e1","h8"),
+  ()=>T("e1","g1","Wykonaj krótką roszadę: O-O.","W krótkiej roszadzie król przesuwa się o dwa pola w stronę wieży h1, a wieża przeskakuje na f1.",[["e1","w",K],["h1","w",R]],"w","K","-","e1","h8"),
+  ()=>T("e1","g1","Wykonaj krótką roszadę białych: O-O.","Krótka roszada odbywa się w stronę królewską.",[["e1","w",K],["h1","w",R]],"w","K","-","e1","h8"),
+  ()=>T("a7","a8","Awansuj pionka z a7 na a8 i wybierz hetmana.","Po dojściu do ostatniej linii pionek musi awansować na hetmana, wieżę, gońca albo skoczka.",[["a7","w",P]],"w","-","-","h1","h8",true),
+  ()=>T("e5","d6","Wykonaj bicie w przelocie: e5xd6.","Bicie w przelocie jest możliwe bezpośrednio po tym, jak przeciwnik przesunie pionka o dwa pola.",[["e5","w",P],["d5","b",P]],"w","-","d6","h1","h8"),
+  ()=>T("e2","e3","Przesuń pionka o jedno pole: e2-e3.","Pionek jest umownie wart około jednego punktu.",[["e2","w",P]]),
+  ()=>T("b1","c3","Rozwiń skoczka: b1-c3.","Skoczek jest umownie wart około trzech punktów.",[["b1","w",N]]),
+  ()=>T("c1","f4","Rozwiń gońca: c1-f4.","Goniec jest umownie wart około trzech punktów.",[["c1","w",B]]),
+  ()=>T("a1","a4","Przesuń wieżę: a1-a4.","Wieża jest umownie warta około pięciu punktów.",[["a1","w",R]]),
+  ()=>T("d1","d4","Przesuń hetmana: d1-d4.","Hetman jest zwykle wart około dziewięciu punktów.",[["d1","w",Q]]),
+  ()=>T("b1","c3","Rozwiń skoczka z b1 na c3.","Rozwijanie figur oznacza wyprowadzanie ich z początkowych pól do aktywnej gry.",[["b1","w",N]]),
+  ()=>T("e2","e4","Zajmij centrum ruchem e2-e4.","Pionek w centrum kontroluje ważne pola i otwiera drogę gońcowi oraz hetmanowi.",[["e2","w",P]]),
+  ()=>T("e1","g1","Zabezpiecz króla krótką roszadą.","Roszada zwykle chowa króla za pionkami i rozwija wieżę.",[["e1","w",K],["h1","w",R]],"w","K","-","e1","h8"),
+  ()=>T("e4","d5","Wykonaj wymianę: e4xd5.","Wymiana polega na biciu figury lub pionka przeciwnika, często w odpowiedzi na jego wcześniejsze bicie.",[["e4","w",P],["d5","b",P]]),
+  ()=>T("b1","c3","Zrób widełki skoczkiem: b1-c3.","Skoczek na c3 atakuje jednocześnie czarną hetmankę na d5 i wieżę na e4.",[["b1","w",N],["d5","b",Q],["e4","b",R]],"w","-","-","a1","h8"),
+  ()=>T("c4","b5","Utwórz związanie: goniec c4-b5.","Goniec na b5 ustawia się na jednej linii z czarnym skoczkiem c6 i królem d7. Skoczek jest związany.",[["c4","w",B],["c6","b",N]],"w","-","-","a1","d7"),
+  ()=>T("b1","c3","Wykonaj ruch skoczkiem i poznaj ideę podwójnego szacha.","Podwójny szach oznacza, że król jest atakowany jednocześnie przez dwie figury. W tej lekcji ćwiczysz legalny ruch skoczkiem.",[["b1","w",N]]),
+  ()=>T("b1","c3","Odsłoń atak wieży ruchem skoczka b1-c3.","Skoczek opuszcza b1 i odsłania linię wieży a1 w kierunku króla h1.",[["a1","w",R],["b1","w",N]],"w","-","-","h8","h1"),
+  ()=>T("g6","g7","Znajdź mata w jednym ruchu: hetman g6-g7.","Hetman daje mata królowi na h8. Król na f6 chroni pole g7.",[["g6","w",Q]],"w","-","-","f6","h8"),
+  ()=>T("b1","c3","Wykonaj ruch skoczkiem i odczytaj jego notację.","W notacji angielskiej litera N oznacza skoczka.",[["b1","w",N]]),
+  ()=>T("e1","e2","Przesuń króla z e1 na e2.","W notacji angielskiej król ma symbol K.",[["e1","w",K]],"w","-","-","e1","h8"),
+  ()=>T("f1","c4","Rozegraj ruch gońcem partii włoskiej: Bc4.","W partii włoskiej biały goniec rozwija się na c4.",[["f1","w",B],["e4","w",P],["e5","b",P]],"w","-","-","e1","h8"),
+  ()=>T("c7","c5","Zagraj obronę sycylijską: c7-c5.","Po 1.e4 czarne odpowiadają ruchem c7-c5.",[["e4","w",P],["c7","b",P]],"b","-","-","e1","e8"),
+  ()=>T("c2","c4","Zagraj ruch c2-c4 w gambicie hetmańskim.","Po 1.d4 d5 białe grają c4, oferując pionka i walcząc o centrum.",[["c2","w",P],["d5","b",P]],"w","-","-","e1","e8"),
+  ()=>T("f1","b5","Rozwiń gońca na b5: ruch partii hiszpańskiej.","W partii hiszpańskiej biały goniec przechodzi na b5 i wywiera presję na skoczka c6.",[["f1","w",B],["e4","w",P],["e5","b",P],["c6","b",N]],"w","-","-","e1","e8"),
+  ()=>T("e7","e6","Zagraj obronę francuską: e7-e6.","Po 1.e4 czarne odpowiadają e6, przygotowując walkę o centrum.",[["e4","w",P],["e7","b",P]],"b","-","-","e1","e8"),
+  ()=>T("f2","f4","Zagraj gambit królewski: f2-f4.","Białe oferują pionka f, aby otworzyć linie do ataku.",[["e4","w",P],["e5","b",P],["f2","w",P]],"w","-","-","e1","e8"),
+  ()=>T("e1","e2","Przesuń króla w końcówce: e1-e2.","W końcówce król staje się aktywną figurą i pomaga wspierać pionki.",[["e1","w",K]],"w","-","-","e1","h8"),
+  ()=>T("e1","e2","Aktywizuj króla ruchem e1-e2.","W końcówce król może wyjść z bezpiecznego schronienia i wspierać pionki.",[["e1","w",K]],"w","-","-","e1","h8"),
+  ()=>T("a4","a5","Przesuń wolnego pionka z a4 na a5.","Wolny pionek nie ma pionków przeciwnika, które mogłyby go zatrzymać lub zbić na drodze do promocji.",[["a4","w",P]]),
+  ()=>T("b1","c3","Wykonaj legalny ruch skoczkiem: b1-c3.","Nie wolno wykonać ruchu, po którym własny król pozostaje pod szachem.",[["b1","w",N]]),
+  ()=>T("b1","c3","Przeskocz inne figury skoczkiem: b1-c3.","Skoczek może przeskakiwać figury stojące pomiędzy polem startowym i docelowym.",[["b1","w",N],["c2","w",P],["b2","w",P]]),
+  ()=>T("d1","d4","Zaplanuj ruch hetmana: d1-d4.","Przed ruchem sprawdź, co atakuje przeciwnik i czy Twoja figura będzie bezpieczna.",[["d1","w",Q]]),
+  ()=>T("c3","d5","Zabierz skoczka z atakowanego pola: c3-d5.","Gdy przeciwnik atakuje figurę, możesz ją przesunąć na bezpieczne pole. Skoczek z c3 może przejść na d5.",[["c3","w",N],["b5","b",P]]),
+  ()=>T("a1","a4","Wprowadź wieżę na otwartą kolumnę: a1-a4.","Wieże najlepiej działają na otwartych lub półotwartych kolumnach.",[["a1","w",R]]),
+  ()=>T("c1","f4","Uaktywnij jednego z gońców: c1-f4.","Para gońców oznacza posiadanie obu gońców, jasnopolowego i ciemnopolowego.",[["c1","w",B],["f1","w",B]]),
+  ()=>T("b1","c3","Uaktywnij skoczka: b1-c3.","Aktywna figura kontroluje ważne pola, atakuje lub wspiera własne figury.",[["b1","w",N]]),
+  ()=>T("b1","c3","Zyskaj tempo ruchem skoczka b1-c3.","Zyskanie tempa oznacza wykonanie ruchu, który jednocześnie rozwija figurę lub tworzy groźbę.",[["b1","w",N]]),
+  ()=>T("e4","d5","Wykonaj bicie pionkiem e4xd5.","Ofiara to świadome oddanie materiału w zamian za atak, rozwój lub inną korzyść.",[["e4","w",P],["d5","b",P]]),
+  ()=>T("d1","d8","Przesuń hetmana na ostatnią linię: d1-d8.","Mat korytarzowy często wykorzystuje ograniczoną przestrzeń króla za własnymi pionkami. To ćwiczenie pokazuje wejście ciężkiej figury na ostatnią linię.",[["d1","w",Q]],"w","-","-","a1","h8"),
+  ()=>T("d1","d4","Przesuń hetmana z d1 na d4.","Król i hetman mogą zamatować samotnego króla, jeśli współpracują i ograniczają jego ruchy.",[["d1","w",Q]],"w","-","-","e1","h8"),
+  ()=>T("a1","a4","Aktywuj wieżę ruchem a1-a4.","Król i wieża mogą zamatować samotnego króla, współpracując i odcinając mu linie ucieczki.",[["a1","w",R]],"w","-","-","e1","h8"),
+  ()=>T("b1","c3","Wykonaj ruch skoczkiem b1-c3.","Powtórzenie tej samej pozycji trzykrotnie może być podstawą do remisu.",[["b1","w",N]]),
+  ()=>T("e1","e2","Wykonaj legalny ruch królem e1-e2.","Reguła 50 ruchów pozwala zgłosić remis, gdy przez 50 ruchów każdej strony nie było bicia ani ruchu pionkiem.",[["e1","w",K]],"w","-","-","e1","h8"),
+  ()=>T("b1","c3","Wykonaj legalny ruch skoczkiem b1-c3.","Fair play oznacza grę uczciwą, przestrzeganie zasad i szacunek dla przeciwnika.",[["b1","w",N]])
+ ];
+ if(!tasks[id])throw new Error("Brak zadania dla lekcji "+(id+1));
+ return tasks[id]();
 }
+
 const coachSVG='<svg class="coach-avatar" viewBox="0 0 140 150" role="img" aria-label="Trener szachowy MamaChess"><defs><linearGradient id="coachCoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#334967"/><stop offset="1" stop-color="#172840"/></linearGradient><linearGradient id="coachSkin" x1="0" x2="1"><stop stop-color="#f2c9a7"/><stop offset="1" stop-color="#d99d79"/></linearGradient></defs><ellipse cx="70" cy="142" rx="48" ry="7" fill="#16263b" opacity=".12"/><path d="M22 137 Q25 92 48 88 L92 88 Q116 97 119 137Z" fill="url(#coachCoat)"/><path d="M51 89 L70 113 L88 89 L80 137 L61 137Z" fill="#f3f0e9"/><path d="M49 90 L70 111 L61 124 L42 97Z M91 90 L70 111 L80 124 L99 97Z" fill="#d2ad68"/><path d="M43 47 Q42 13 70 12 Q100 14 99 49 L95 75 Q88 94 70 95 Q51 92 45 74Z" fill="url(#coachSkin)"/><path d="M42 49 Q34 19 58 8 Q89 -1 103 26 Q109 39 99 54 L93 36 Q75 42 57 29 Q54 43 42 49Z" fill="#5a4438"/><path d="M45 47 Q37 31 44 19 Q33 30 39 49Z M96 45 Q105 29 98 18 Q111 30 101 50Z" fill="#46372f"/><path d="M55 56 Q61 51 66 56 M76 56 Q83 51 88 56" fill="none" stroke="#573d34" stroke-width="2.6" stroke-linecap="round"/><circle cx="61" cy="61" r="2.6" fill="#283448"/><circle cx="82" cy="61" r="2.6" fill="#283448"/><path d="M70 63 L67 73 L73 74" fill="none" stroke="#bd8064" stroke-width="1.8" stroke-linecap="round"/><path d="M61 81 Q70 87 80 80" fill="none" stroke="#8e5148" stroke-width="2.3" stroke-linecap="round"/><path d="M48 43 Q56 34 66 41 M75 41 Q86 33 94 43" fill="none" stroke="#4b3932" stroke-width="3" stroke-linecap="round"/></svg>';
 function coachSay(box,message,tone=""){
  box.innerHTML=coachSVG+'<div class="coach-speech '+tone+'"><b>Trener Leon</b><span>'+message+'</span></div>';
