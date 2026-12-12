@@ -53,7 +53,7 @@ function lessonTask(id){
   ()=>T("b1","c3","Skoczek potrafi przeskakiwać inne figury. Znajdziesz dla niego dobre pole?","Skoczek wykonuje ruch w kształcie litery L i może przeskakiwać figury.",[["b1","w",N]]),
   ()=>T("c1","f4","Goniec lubi długie przekątne. Czy potrafisz ustawić go tak, by kontrolował centrum?","Goniec porusza się po przekątnych. Droga do f4 jest wolna.",[["c1","w",B]]),
   ()=>T("e2","e3","Pion nie musi od razu iść daleko. Wykonaj bezpieczny ruch o jedno pole.","Pionek porusza się do przodu, nigdy do tyłu.",[["e2","w",P]]),
-  ()=>T("d2","d4","Masz wolną drogę przed pionkiem na kolumnie d. Czy potrafisz wykorzystać jego podwójny ruch?","Pionek na polu początkowym może przejść o dwa pola, jeśli oba są wolne.",[["d2","w",P]])
+  ()=>T("d2","d4","Masz wolną drogę przed pionkiem na kolumnie d. Czy potrafisz wykorzystać jego podwójny ruch?","Pionek na polu początkowym może przejść o dwa pola, jeśli oba są wolne.",[["d2","w",P]]),
   ()=>T("e4","d5","Czarny pionek stoi na ukos od twojego. Czy widzisz możliwość bicia?","Pionek bije po skosie o jedno pole. Nie bije prosto.",[["e4","w",P],["d5","b",P]]),
   ()=>T("a1","a4","Wieża potrzebuje wolnej kolumny. Znajdziesz dla niej drogę w górę planszy?","Wieża porusza się po rzędach i kolumnach.",[["a1","w",R]]),
   ()=>T("c1","f4","Przekątna jest wolna. Czy potrafisz znaleźć aktywne pole dla gońca?","Goniec porusza się wyłącznie po przekątnych.",[["c1","w",B]]),
@@ -75,9 +75,9 @@ function lessonTask(id){
   ()=>T("a1","a4","Wieża najlepiej czuje się na otwartej linii. Wprowadzisz ją do gry?","Wieża jest umownie warta około pięciu punktów.",[["a1","w",R]]),
   ()=>T("d1","d4","Hetman jest najsilniejszą figurą. Znajdź dla niego aktywne pole, ale nie wystawiaj go bez potrzeby.","Hetman jest zwykle wart około dziewięciu punktów.",[["d1","w",Q]]),
   ()=>T("b1","c3","Nie trzymaj wszystkich figur na polach początkowych. Którą warto rozwinąć?","Rozwijanie figur oznacza wyprowadzanie ich z początkowych pól do aktywnej gry.",[["b1","w",N]]),
-  ()=>T("c2","c4","Centrum jest ważne od pierwszych ruchów. Czy potrafisz zająć je pionkiem z kolumny c?","Ruch c4 kontroluje ważne pola centrum i walczy o przestrzeń.",[["c2","w",P]])
+  ()=>T("c2","c4","Centrum jest ważne od pierwszych ruchów. Czy potrafisz zająć je pionkiem z kolumny c?","Ruch c4 kontroluje ważne pola centrum i walczy o przestrzeń.",[["c2","w",P]]),
   ()=>T("e1","g1","Król powinien być bezpieczny. Czy potrafisz wykonać roszadę?","Roszada zwykle chowa króla za pionkami i rozwija wieżę.",[["e1","w",K],["h1","w",R]],"w","K","-","e1","h8"),
-  ()=>T("d4","e5","Czarny pionek stoi w centrum i można go zbić. Czy dostrzegasz wymianę?","Wymiana polega na biciu figury lub pionka przeciwnika, często w odpowiedzi na jego wcześniejsze bicie.",[["d4","w",P],["e5","b",P]])
+  ()=>T("d4","e5","Czarny pionek stoi w centrum i można go zbić. Czy dostrzegasz wymianę?","Wymiana polega na biciu figury lub pionka przeciwnika, często w odpowiedzi na jego wcześniejsze bicie.",[["d4","w",P],["e5","b",P]]),
   ()=>T("b1","c3","Jeden ruch skoczkiem może zaatakować dwie figury naraz. Czy potrafisz znaleźć widełki?","Skoczek na c3 atakuje jednocześnie czarną hetmankę na d5 i wieżę na e4.",[["b1","w",N],["d5","b",Q],["e4","b",R]],"w","-","-","a1","h8"),
   ()=>T("c4","b5","Czy widzisz, jak ustawić gońca, aby przywiązać skoczka do króla?","Goniec na b5 ustawia się na jednej linii z czarnym skoczkiem c6 i królem d7. Skoczek jest związany.",[["c4","w",B],["c6","b",N]],"w","-","-","a1","d7"),
   ()=>T("e6","f7","Spróbuj znaleźć ruch, po którym król przeciwnika będzie szachowany z dwóch stron jednocześnie.","Goniec na f7 i wieża na e1 jednocześnie atakują króla na e8. To podwójny szach.",[["e1","w",R],["e6","w",B]],"w","-","-","h1","e8"),
@@ -102,11 +102,11 @@ function lessonTask(id){
   ()=>T("c1","f4","Masz dwa gońce. Czy potrafisz rozwinąć jednego z nich na aktywną przekątną?","Para gońców oznacza posiadanie obu gońców, jasnopolowego i ciemnopolowego.",[["c1","w",B],["f1","w",B]]),
   ()=>T("b1","c3","Aktywna figura kontroluje ważne pola. Znajdź dla skoczka lepsze miejsce.","Aktywna figura kontroluje ważne pola, atakuje lub wspiera własne figury.",[["b1","w",N]]),
   ()=>T("b1","c3","Czy potrafisz rozwinąć figurę ruchem, który jednocześnie tworzy groźbę?","Zyskanie tempa oznacza wykonanie ruchu, który jednocześnie rozwija figurę lub tworzy groźbę.",[["b1","w",N]]),
-  ()=>T("f4","e5","W centrum stoi czarny pionek. Czy możesz go zbić i otworzyć drogę swoim figurom?","Bicie pionka w centrum może otworzyć linię i zmienić układ pionków.",[["f4","w",P],["e5","b",P]])
+  ()=>T("f4","e5","W centrum stoi czarny pionek. Czy możesz go zbić i otworzyć drogę swoim figurom?","Bicie pionka w centrum może otworzyć linię i zmienić układ pionków.",[["f4","w",P],["e5","b",P]]),
   ()=>T("e1","e8","Król przeciwnika jest uwięziony za własnymi pionkami. Czy widzisz mata wieżą?","Czarny król jest ograniczony własnymi pionkami f7, g7 i h7. Wieża na e8 daje mata wzdłuż ósmej linii.",[["e1","w",R],["f7","b",P],["g7","b",P],["h7","b",P]],"w","-","-","g1","g8"),
   ()=>T("b6","b7","Hetman i król mogą współpracować przy macie. Czy potrafisz znaleźć kończący ruch?","Hetman daje mata królowi na a8. Biały król na c6 chroni hetmana na b7.",[["b6","w",Q]],"w","-","-","c6","a8"),
   ()=>T("a1","a8","Wieża może odciąć królowi drogę ucieczki. Czy potrafisz dać mata?","Wieża daje mata wzdłuż ósmej linii. Król przeciwnika jest ograniczony własnymi pionkami g7 i h7.",[["a1","w",R],["g7","b",P],["h7","b",P]],"w","-","-","c6","h8"),
-  ()=>T("a2","a3","Ruch pionkiem zeruje licznik reguły 50 ruchów. Wykonaj ruch i zobacz, jak działa ta zasada.","Ruch pionkiem zeruje licznik reguły 50 ruchów. Reguła dotyczy 50 ruchów każdej strony bez bicia i bez ruchu pionkiem.",[["a2","w",P]])
+  ()=>T("a2","a3","Ruch pionkiem zeruje licznik reguły 50 ruchów. Wykonaj ruch i zobacz, jak działa ta zasada.","Ruch pionkiem zeruje licznik reguły 50 ruchów. Reguła dotyczy 50 ruchów każdej strony bez bicia i bez ruchu pionkiem.",[["a2","w",P]]),
   ()=>T("b1","c3","Powtarzanie pozycji może prowadzić do remisu. Wykonaj legalny ruch i zwróć uwagę na układ figur.","Powtórzenie pozycji może prowadzić do remisu. Tutaj ćwiczysz poprawne wykonanie i zapis legalnego ruchu.",[["b1","w",N]]),
   ()=>T("b1","c3","Fair play zaczyna się od przestrzegania zasad. Wybierz legalny ruch i dokończ zadanie.","Fair play oznacza grę uczciwą, przestrzeganie zasad i szacunek dla przeciwnika.",[["b1","w",N]])
  ];
