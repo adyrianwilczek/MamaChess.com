@@ -53,7 +53,7 @@ function lessonTask(id){
  else if(/wymiana|wartość/.test(title)){piece="r";from="a1";to="a4";prompt="Aktywuj wieżę ruchem z a1 na a4.";why="Wieża jest zwykle warta około pięciu punktów. Warto porównywać wartość figur przed wymianą."}
  else if(/legalny ruch|fair play/.test(title)){piece="n";from="b1";to="c3";prompt="Wykonaj legalny ruch skoczkiem z b1 na c3.";why="Legalny ruch nie może zostawić własnego króla pod szachem. Szachownica pokazuje tylko dozwolone pola."}
  else if(/ofiara|tempo|planowanie|obrona figury|aktywna figura/.test(title)){piece="q";from="d1";to="d4";prompt="Popraw pozycję hetmana: przesuń go z d1 na d4.";why="Przed ruchem sprawdź, czy figura będzie bezpieczna i czy ruch tworzy konkretną groźbę."}
- const pieces=[["h1","w","k"],["h8","b","k"],[from,"w",piece]];
+ const pieces=piece==="k"?[["e1","w","k"],["h8","b","k"]]:/szach|mat|pat/.test(title)?[["h1","w","k"],["e8","b","k"],["e1","w","r"]]:[["h1","w","k"],["h8","b","k"],[from,"w",piece]];
  const fen=fenFromPieces(pieces),game=new Chess(fen);
  const move=game.moves({square:from,verbose:true}).find(m=>m.to===to);
  if(!move)throw new Error("Invalid task for lesson "+id+" "+fen+" "+from+to);
@@ -146,8 +146,8 @@ function boardHTML(g,highlight=null,legalSquares=[]){
  for(let rr=0;rr<8;rr++){const r=flipped?rr:7-rr;
   for(let cc=0;cc<8;cc++){const c=flipped?7-cc:cc,sq=String.fromCharCode(97+c)+(r+1),pc=a[r][c],light=(r+c)%2===1;
    const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured);
-   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selected===sq?' selected':'')+(highlight===sq?' puzzle-selected':'')+(isLegal?' legal-target':'')+'" data-sq="'+sq+'">'+
-    (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+
+   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selected===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+'" data-sq="'+sq+'">'+
+    (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+(highlight===sq?'<span class="wrong-x" aria-hidden="true">×</span>':"")+
     (isLegal?'<span class="'+(isCapture?'move-capture':'move-dot')+'" aria-hidden="true"></span>':"")+
     (cc===0?'<span class="coord rank">'+(r+1)+'</span>':"")+(rr===7?'<span class="coord file">'+String.fromCharCode(97+c)+'</span>':"")+'</button>';
   }
