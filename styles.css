@@ -127,3 +127,11 @@ body{background:#f4f6f9}
 .course-card button:disabled{opacity:.48;cursor:not-allowed}
 .double-exclaim-badge{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#e8f3ff;border:2px solid #3989e8;color:#1672d3;font-size:28px;font-weight:900}
 @media(max-width:600px){.lesson-coach{gap:9px;padding:9px}.coach-avatar{width:62px;height:75px;flex-basis:62px}.coach-speech{font-size:12px}}
+
+/* Clear selection without lifting the chess piece; selection and legal destinations are distinct. */
+.square.selected{transform:none!important;box-shadow:inset 0 0 0 4px #e4ad35!important;z-index:3}
+.square.selected .piece-glyph{transform:none!important;filter:drop-shadow(0 1px 1px #17202a66)}
+.square.legal-target{outline:0}
+.square.legal-target .move-dot{width:24%;height:24%;background:#236b4cbb}
+.square.dark.legal-target .move-dot{background:#e8f4cddd}
+.square.legal-target.move-capture{background-image:radial-gradient(circle,transparent 55%,#236b4caa 57%,#236b4caa 63%,transparent 65%)}
