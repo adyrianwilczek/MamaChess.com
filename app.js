@@ -23,100 +23,118 @@ $$("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));$$("[data-go]")
 
 const lessons = [{"id":0,"title":"Ruszyć pionkiem","question":"Ile pól ma szachownica?","right":"64","wrong":["32","48"],"explain":"Szachownica ma 8 rzędów i 8 kolumn."},{"id":1,"title":"Trening ruchów","question":"Jakiego koloru jest pole a1?","right":"Ciemne","wrong":["Jasne","Zielone"],"explain":"Pole a1 jest ciemne."},{"id":2,"title":"Ustawienie planszy","question":"Co powinno być w prawym dolnym rogu?","right":"Jasne pole","wrong":["Ciemne pole","Pole z królem"],"explain":"Prawy dolny róg planszy musi być jasny."},{"id":3,"title":"Pionek","question":"W którą stronę porusza się pionek?","right":"Do przodu","wrong":["Do tyłu","Na boki"],"explain":"Pionek idzie do przodu, a bije po skosie."},{"id":4,"title":"Pierwszy ruch","question":"Ile pól może przejść pionek ze startu?","right":"Jedno lub dwa","wrong":["Zawsze trzy","Tylko dwa"],"explain":"Ze swojej pozycji początkowej pionek może ruszyć o jedno lub dwa pola."},{"id":5,"title":"Bicie pionkiem","question":"Jak pionek zbija figurę?","right":"Po skosie","wrong":["Prosto","Ruchem w kształcie L"],"explain":"Pionek bije po skosie o jedno pole."},{"id":6,"title":"Wieża","question":"Jak porusza się wieża?","right":"Po rzędach i kolumnach","wrong":["Po przekątnych","W kształcie L"],"explain":"Wieża porusza się pionowo i poziomo."},{"id":7,"title":"Goniec","question":"Jak porusza się goniec?","right":"Po przekątnych","wrong":["Tylko prosto","W kształcie L"],"explain":"Goniec porusza się po przekątnych."},{"id":8,"title":"Skoczek","question":"Która figura przeskakuje inne figury?","right":"Skoczek","wrong":["Wieża","Goniec"],"explain":"Skoczek jako jedyny może przeskakiwać inne figury."},{"id":9,"title":"Ruch skoczka","question":"Jaki kształt przypomina ruch skoczka?","right":"Litera L","wrong":["Linia prosta","Przekątna"],"explain":"Skoczek idzie dwa pola w jedną stronę i jedno w bok."},{"id":10,"title":"Hetman","question":"Jak porusza się hetman?","right":"Jak wieża i goniec","wrong":["Jak skoczek","Tylko o jedno pole"],"explain":"Hetman łączy ruch wieży i gońca."},{"id":11,"title":"Król","question":"O ile pól porusza się król?","right":"O jedno","wrong":["O dwa","O trzy"],"explain":"Król porusza się o jedno pole w dowolnym kierunku."},{"id":12,"title":"Szach","question":"Co oznacza szach?","right":"Król jest atakowany","wrong":["Hetman został zbity","Partia się skończyła"],"explain":"Po szachu trzeba usunąć zagrożenie króla."},{"id":13,"title":"Mat","question":"Kiedy jest mat?","right":"Król jest szachowany i nie ma obrony","wrong":["Zbity został hetman","Gracz nie ma pionków"],"explain":"Mat kończy partię zwycięstwem atakującego."},{"id":14,"title":"Pat","question":"Co oznacza pat?","right":"Brak legalnego ruchu, król nie jest szachowany","wrong":["Król jest w szachu","Gracz poddaje partię"],"explain":"Pat oznacza remis."},{"id":15,"title":"Remis","question":"Czy pat oznacza wygraną?","right":"Nie, oznacza remis","wrong":["Tak, białych","Tak, czarnych"],"explain":"Pat jest jednym ze sposobów zakończenia partii remisem."},{"id":16,"title":"Roszada","question":"Jakie figury biorą udział w roszadzie?","right":"Król i wieża","wrong":["Król i hetman","Wieża i goniec"],"explain":"Roszada to specjalny ruch króla i wieży."},{"id":17,"title":"Krótka roszada","question":"W którą stronę wykonuje się krótką roszadę?","right":"W stronę królewską","wrong":["W stronę hetmańską","Na środek"],"explain":"Krótka roszada odbywa się w stronę bliższej wieży."},{"id":18,"title":"Promocja","question":"Co może zrobić pionek na ostatniej linii?","right":"Awansować na inną figurę","wrong":["Wrócić na start","Zniknąć"],"explain":"Pionek może awansować na hetmana, wieżę, gońca lub skoczka."},{"id":19,"title":"En passant","question":"Kiedy można bić w przelocie?","right":"Od razu po ruchu pionka o dwa pola","wrong":["W dowolnym momencie","Tylko w końcówce"],"explain":"Bicie w przelocie jest możliwe tylko bezpośrednio po ruchu pionka o dwa pola."},{"id":20,"title":"Wartość pionka","question":"Ile punktów umownie wart jest pionek?","right":"1","wrong":["3","5"],"explain":"Pionek jest umownie wart jeden punkt."},{"id":21,"title":"Wartość skoczka","question":"Ile punktów umownie wart jest skoczek?","right":"3","wrong":["5","9"],"explain":"Skoczek jest zwykle wart około trzech punktów."},{"id":22,"title":"Wartość gońca","question":"Ile punktów umownie wart jest goniec?","right":"3","wrong":["1","9"],"explain":"Goniec jest zwykle wart około trzech punktów."},{"id":23,"title":"Wartość wieży","question":"Ile punktów umownie warta jest wieża?","right":"5","wrong":["3","9"],"explain":"Wieża jest zwykle warta około pięciu punktów."},{"id":24,"title":"Wartość hetmana","question":"Ile punktów umownie wart jest hetman?","right":"9","wrong":["5","3"],"explain":"Hetman jest zwykle wart około dziewięciu punktów."},{"id":25,"title":"Rozwój figur","question":"Co warto zrobić na początku partii?","right":"Rozwinąć lekkie figury","wrong":["Chodzić tylko pionkami","Wyprowadzić króla"],"explain":"Rozwijaj skoczki i gońce, by kontrolować centrum."},{"id":26,"title":"Centrum","question":"Dlaczego centrum jest ważne?","right":"Daje figurom więcej możliwości","wrong":["Nie można tam wejść","To pole tylko dla króla"],"explain":"Kontrola centrum ułatwia przemieszczanie figur."},{"id":27,"title":"Bezpieczeństwo króla","question":"Co często pomaga zabezpieczyć króla?","right":"Roszada","wrong":["Spacer królem","Oddanie pionków"],"explain":"Roszada zwykle pomaga schować króla i aktywować wieżę."},{"id":28,"title":"Wymiana","question":"Co oznacza wymiana figur?","right":"Bicie figury za figurę","wrong":["Przesunięcie dwóch figur naraz","Zmiana koloru"],"explain":"Wymiana to seria bić, w której obie strony tracą materiał."},{"id":29,"title":"Widełki","question":"Czym są widełki?","right":"Atakiem jednej figury na dwa cele","wrong":["Ruchem dwóch pionków","Rodzajem roszady"],"explain":"Widełki tworzą dwa zagrożenia jednocześnie."},{"id":30,"title":"Związanie","question":"Na czym polega związanie?","right":"Ruch figury odsłoniłby ważniejszą figurę","wrong":["Figura nie może bić pionków","Król i wieża zamieniają się"],"explain":"Związana figura ma ograniczoną możliwość ruchu."},{"id":31,"title":"Podwójny szach","question":"Co atakuje króla przy podwójnym szachu?","right":"Dwie figury jednocześnie","wrong":["Tylko pionek","Żadna figura"],"explain":"Przy podwójnym szachu król musi uciekać."},{"id":32,"title":"Atak z odsłony","question":"Co to jest atak z odsłony?","right":"Ruch odsłania atak innej figury","wrong":["Atak pionkiem","Szach po roszadzie"],"explain":"Przesunięta figura odsłania linię ataku innej figury."},{"id":33,"title":"Mat w jednym","question":"Co znaleźć w zadaniu mat w jednym?","right":"Ruch kończący partię matem","wrong":["Sposób na remis","Wymianę pionków"],"explain":"Szukasz jednego ruchu, po którym nie ma obrony przed matem."},{"id":34,"title":"Notacja N","question":"Co oznacza N w notacji angielskiej?","right":"Skoczek","wrong":["Wieża","Hetman"],"explain":"N pochodzi od angielskiego knight."},{"id":35,"title":"Notacja K","question":"Jaki symbol oznacza króla?","right":"K","wrong":["R","B"],"explain":"K oznacza króla, od angielskiego king."},{"id":36,"title":"Partia włoska","question":"Na jakie pole rozwija się goniec w partii włoskiej?","right":"c4","wrong":["b5","h3"],"explain":"Partia włoska rozwija gońca na c4."},{"id":37,"title":"Obrona sycylijska","question":"Jaki ruch rozpoczyna obronę sycylijską po e4?","right":"c5","wrong":["e5","h5"],"explain":"Obrona sycylijska zaczyna się ruchem pionka c7 na c5."},{"id":38,"title":"Gambit hetmański","question":"Jaki ruch rozpoczyna gambit hetmański?","right":"d4 d5 c4","wrong":["e4 e5 f4","Nf3 Nf6"],"explain":"Białe oferują pionka c4, by walczyć o centrum."},{"id":39,"title":"Partia hiszpańska","question":"Na jakie pole idzie goniec w partii hiszpańskiej?","right":"b5","wrong":["h8","a3"],"explain":"W partii hiszpańskiej goniec idzie na b5."},{"id":40,"title":"Obrona francuska","question":"Jaki ruch grają czarne w obronie francuskiej po e4?","right":"e6","wrong":["c5","g5"],"explain":"Obrona francuska zaczyna się ruchem e6."},{"id":41,"title":"Gambit królewski","question":"Jaki pionek jest oferowany w gambicie królewskim?","right":"Pionek f","wrong":["Pionek a","Pionek h"],"explain":"Po e4 e5 białe grają f4."},{"id":42,"title":"Końcówka","question":"Co zwykle oznacza końcówka?","right":"Na planszy pozostało niewiele figur","wrong":["Partia się nie zaczęła","Zawsze jest remis"],"explain":"W końcówce król staje się aktywniejszy."},{"id":43,"title":"Aktywny król","question":"Czy król może być aktywny w końcówce?","right":"Tak","wrong":["Nie, nigdy","Tylko z hetmanem"],"explain":"W końcówce król często wspiera własne pionki."},{"id":44,"title":"Wolny pionek","question":"Co to jest wolny pionek?","right":"Pionek bez pionków przeciwnika na drodze do promocji","wrong":["Pionek na polu startowym","Pionek w rogu"],"explain":"Wolny pionek ma szansę dojść do promocji."},{"id":45,"title":"Legalny ruch","question":"Czy wolno zostawić własnego króla w szachu?","right":"Nie","wrong":["Tak","Tylko hetmanem"],"explain":"Ruch pozostawiający własnego króla pod atakiem jest nielegalny."},{"id":46,"title":"Przeskakiwanie","question":"Która figura może przeskakiwać inne?","right":"Skoczek","wrong":["Wieża","Hetman"],"explain":"Skoczek może przeskakiwać inne figury."},{"id":47,"title":"Planowanie","question":"Co sprawdzić przed ruchem?","right":"Groźby przeciwnika","wrong":["Tylko kolor pola","Liczbę pionków na starcie"],"explain":"Sprawdzaj groźby przeciwnika i bezpieczeństwo swoich figur."},{"id":48,"title":"Obrona figury","question":"Co zrobić, gdy przeciwnik atakuje twoją figurę?","right":"Ocenić, czy ją obronić lub przesunąć","wrong":["Zignorować każdy atak","Zawsze ruszyć królem"],"explain":"Nie każdy atak wymaga ucieczki. Oceń pozycję."},{"id":49,"title":"Otwarta kolumna","question":"Która figura lubi otwarte kolumny?","right":"Wieża","wrong":["Pionek","Król"],"explain":"Wieże są silne na otwartych kolumnach."},{"id":50,"title":"Para gońców","question":"Co oznacza para gońców?","right":"Posiadanie obu gońców","wrong":["Dwa gońce na jednym polu","Goniec i skoczek"],"explain":"Dwa gońce kontrolują przekątne obu kolorów."},{"id":51,"title":"Aktywna figura","question":"Co oznacza aktywna figura?","right":"Ma dużo dobrych pól i wpływa na pozycję","wrong":["Stoi w rogu","Nie może się ruszać"],"explain":"Aktywne figury kontrolują ważne pola i tworzą groźby."},{"id":52,"title":"Tempo","question":"Co oznacza zyskanie tempa?","right":"Ruch z groźbą lub zyskiem czasu","wrong":["Zatrzymanie zegara","Pominięcie ruchu"],"explain":"Ruch z tempem zmusza przeciwnika do reakcji."},{"id":53,"title":"Ofiara","question":"Co oznacza ofiara w szachach?","right":"Oddanie materiału za korzyść","wrong":["Przypadkowe przewrócenie figury","Remis"],"explain":"Ofiara może dać atak lub przewagę pozycyjną."},{"id":54,"title":"Mat korytarzowy","question":"Gdzie często dochodzi do mata korytarzowego?","right":"Na ostatnim rzędzie","wrong":["Na środku","Na polu a4"],"explain":"Mat korytarzowy wykorzystuje ograniczoną przestrzeń króla."},{"id":55,"title":"Król i hetman","question":"Czy król i hetman mogą zamatować samotnego króla?","right":"Tak","wrong":["Nie","Tylko przy promocji"],"explain":"To podstawowa technika kończenia partii."},{"id":56,"title":"Król i wieża","question":"Czy król i wieża mogą zamatować samotnego króla?","right":"Tak","wrong":["Nie","Tylko w debiucie"],"explain":"Trzeba stopniowo ograniczać przestrzeń króla przeciwnika."},{"id":57,"title":"Powtórzenie pozycji","question":"Co może dać remis?","right":"Trzykrotne powtórzenie pozycji","wrong":["Trzy ruchy pionkiem","Zbicie trzech figur"],"explain":"Trzykrotne powtórzenie pozycji może być podstawą do zgłoszenia remisu."},{"id":58,"title":"Reguła 50 ruchów","question":"Kiedy można zgłosić remis według reguły 50 ruchów?","right":"Gdy przez 50 ruchów każdej strony nie było bicia ani ruchu pionkiem","wrong":["Po 50 ruchach zawsze wygrywają białe","Po 50 ruchach partia się kasuje"],"explain":"Reguła dotyczy 50 kolejnych ruchów każdej strony bez bicia i ruchu pionkiem."},{"id":59,"title":"Fair play","question":"Jak należy grać?","right":"Uczciwie i zgodnie z zasadami","wrong":["Przesuwać figury nielegalnie","Ignorować przeciwnika"],"explain":"Uczciwa gra i znajomość zasad są ważniejsze niż szybka wygrana."}];
 
+function lessonUnlocked(id){return id===0||p.done.includes(id-1)}
 function renderLessons(){
- const firstLocked=lessons.findIndex(l=>!p.done.includes(l.id));
- const unlocked=firstLocked<0?60:firstLocked+1;
  const groups=[["Pierwsze kroki",0,9],["Poznaj zasady",10,19],["Wartość i strategia",20,29],["Taktyka",30,36],["Otwarcia",37,42],["Końcówki i planowanie",43,59]];
- $("#courseGrid").innerHTML=groups.map(g=>'<section class="lesson-group"><div class="lesson-group-heading"><span>'+g[0]+'</span><small>'+lessons.slice(g[1],g[2]+1).filter(l=>p.done.includes(l.id)).length+' / '+(g[2]-g[1]+1)+' ukończonych</small></div><div class="course-grid-inner">'+lessons.slice(g[1],g[2]+1).map(l=>{const open=l.id<unlocked;return '<article class="course-card '+(p.done.includes(l.id)?"completed":"")+' '+(!open?"locked":"")+'"><div class="course-card-top"><span class="lesson-number">LEKCJA '+String(l.id+1).padStart(2,"0")+'</span><span class="lesson-state">'+(p.done.includes(l.id)?"✓":open?"●":"🔒")+'</span></div><div class="course-symbol">'+(p.done.includes(l.id)?"✓":open?"♞":"🔒")+'</div><h3>'+l.title+'</h3><p>'+(open?"Praktyczne zadania na szachownicy.":"Ukończ poprzednią lekcję, aby ją odblokować.")+'</p><div class="course-progress"><span style="width:'+(p.done.includes(l.id)?100:0)+'%"></span></div><button class="secondary-button" data-lesson="'+l.id+'" '+(!open?"disabled":"")+'>'+(p.done.includes(l.id)?"Powtórz lekcję":"Rozpocznij lekcję")+' →</button></article>'}).join("")+'</div></section>').join("")+'<section class="lesson-group"><div class="lesson-group-heading"><span>Wyzwanie specjalne</span><small>TAKTYKA · !!</small></div><article class="course-card"><div class="course-symbol">‼️</div><h3>Znajdź najlepszy ruch</h3><p>Skoczek na f3 może zbić pionka na e5.</p><button class="secondary-button" id="bestMoveLesson">Rozpocznij wyzwanie →</button></article></section>';
- $$("[data-lesson]").forEach(b=>b.onclick=()=>lesson(+b.dataset.lesson));
+ $("#courseGrid").innerHTML=groups.map(g=>'<section class="lesson-group"><div class="lesson-group-heading"><span>'+g[0]+'</span><small>'+lessons.slice(g[1],g[2]+1).filter(l=>p.done.includes(l.id)).length+' / '+(g[2]-g[1]+1)+' ukończonych</small></div><div class="course-grid-inner">'+lessons.slice(g[1],g[2]+1).map(l=>{const open=lessonUnlocked(l.id);return '<article class="course-card '+(p.done.includes(l.id)?"completed":"")+' '+(!open?"locked":"")+'"><div class="course-card-top"><span class="lesson-number">LEKCJA '+String(l.id+1).padStart(2,"0")+'</span><span class="lesson-state">'+(p.done.includes(l.id)?"✓":open?"●":"🔒")+'</span></div><div class="course-symbol">'+(p.done.includes(l.id)?"✓":open?"♞":"🔒")+'</div><h3>'+l.title+'</h3><p>'+(open?l.question:"Ukończ poprzednią lekcję, aby ją odblokować.")+'</p><div class="course-progress"><span style="width:'+(p.done.includes(l.id)?100:0)+'%"></span></div><button class="secondary-button" data-lesson="'+l.id+'" '+(!open?"disabled":"")+'>'+(p.done.includes(l.id)?"Powtórz lekcję":"Rozpocznij lekcję")+' →</button></article>'}).join("")+'</div></section>').join("")+'<section class="lesson-group"><div class="lesson-group-heading"><span>Wyzwanie specjalne</span><small>TAKTYKA · !!</small></div><article class="course-card"><div class="course-symbol">‼️</div><h3>Znajdź najlepszy ruch</h3><p>Skoczek na f3 bije pionka na e5.</p><button class="secondary-button" id="bestMoveLesson">Rozpocznij wyzwanie →</button></article></section>';
+ $$("[data-lesson]").forEach(b=>b.onclick=()=>lesson(Number(b.dataset.lesson)));
  $("#bestMoveLesson").onclick=()=>bestMoveLesson();
 }
 // Renderuj katalog lekcji od razu po załadowaniu aplikacji.
 renderLessons();
 
-const lessonScenarios=[
- {fen:"4k3/8/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1",from:"a2",to:"a3",prompt:"Rusz się pionkiem z a2 na a3.",hint:"Wybierz pionka na a2, a potem pole a3."},
- {fen:"4k3/8/8/8/8/8/8/R6K w - - 0 1",from:"a1",to:"e1",prompt:"Czy potrafisz dostrzec szacha? Daj szacha wieżą.",hint:"Znajdź linię, na której wieża zaatakuje króla."},
- {fen:"b6k/8/8/8/8/8/7K/R7 w - - 0 1",from:"a1",to:"a8",prompt:"Zaatakuj mi gońca i go zbij!",hint:"Goniec stoi na a8. Czy wieża ma do niego otwartą drogę?"},
- {fen:"q6k/8/8/8/8/8/7K/R7 w - - 0 1",from:"a1",to:"a8",prompt:"Widzisz drogę do zbicia hetmana?",hint:"Hetman przeciwnika stoi na a8. Wykorzystaj otwartą kolumnę."}
-];
-let currentLessonId=0;
-function makeLessonChallenge(id,step){
- const spec=lessonScenarios[(id+step)%lessonScenarios.length],game=new Chess(spec.fen);
- const move=game.moves({square:spec.from,verbose:true}).find(m=>m.to===spec.to);
+function fenFromPieces(pieces){
+ const board=Array.from({length:8},()=>Array(8).fill(""));
+ for(const [sq,color,type] of pieces){const file=sq.charCodeAt(0)-97,rank=Number(sq[1])-1;board[rank][file]=color==="w"?type.toUpperCase():type}
+ const rows=board.slice().reverse().map(row=>{let out="",empty=0;for(const cell of row){if(!cell)empty++;else{if(empty){out+=empty;empty=0}out+=cell}}if(empty)out+=empty;return out});
+ return rows.join("/")+" w - - 0 1";
+}
+function lessonTask(id){
  const title=lessons[id].title.toLowerCase();
- let prompt=spec.prompt,hint=spec.hint;
- if(id===0){prompt="Rusz się pionkiem z a2 na a3.";hint="Kliknij pionka na a2, potem pole a3."}
- else if(/szach|mat|pat/.test(title)){prompt="Czy potrafisz dostrzec szacha? Znajdź ruch, który atakuje króla.";hint="Szukaj ruchu wieżą, który otworzy linię do króla."}
- else if(/pion/.test(title)){prompt="Wykonaj zadanie pionkiem. Znajdź właściwy ruch.";hint="Wybierz pionka i sprawdź kropki legalnych ruchów."}
- else if(/wież/.test(title)){prompt="Pokaż, jak porusza się wieża.";hint="Wieża porusza się po rzędach i kolumnach."}
- else if(/gońc/.test(title)){prompt="Znajdź przekątną dla gońca.";hint="Goniec porusza się po przekątnych."}
- else if(/skocz|notacja n/.test(title)){prompt="Znajdź skok skoczka.";hint="Skoczek porusza się w kształcie litery L."}
- else if(/hetman/.test(title)){prompt="Wykonaj ruch hetmanem.";hint="Hetman łączy ruchy wieży i gońca."}
- else if(/król|roszad/.test(title)){prompt="Wykonaj bezpieczny ruch królem.";hint="Sprawdź legalne pola króla."}
- else if(/otwarcie|obrona|gambit|partia/.test(title)){prompt="Rozwiń figurę zgodnie z tematem: "+lessons[id].title+".";hint="Zwróć uwagę na centrum i rozwój figur."}
- else {prompt="Znajdź właściwy ruch związany z tematem: "+lessons[id].title+".";hint="Wybierz figurę i przeanalizuj legalne pola."}
- return {game,move,prompt,hint};
+ let piece="n",from="b1",to="c3",prompt="Przesuń skoczka z b1 na c3.",why="Skoczek porusza się dwa pola w jednym kierunku i jedno w bok. Może przeskakiwać inne figury.";
+ if(/pion|pierwszy ruch|promoc|en passant|wolny pionek/.test(title)){piece="p";from="e2";to="e4";prompt="Przesuń pionka z e2 na e4.";why="Pionek ze swojego pola początkowego może ruszyć o jedno albo dwa wolne pola do przodu."}
+ else if(/wież|otwarta kolumna|korytarz/.test(title)){piece="r";from="a1";to="a4";prompt="Przesuń wieżę z a1 na a4.";why="Wieża porusza się po rzędach i kolumnach. Nie przeskakuje innych figur."}
+ else if(/gońc|para gońców/.test(title)){piece="b";from="c1";to="f4";prompt="Przesuń gońca z c1 na f4.";why="Goniec porusza się wyłącznie po przekątnych i pozostaje na tym samym kolorze pól."}
+ else if(/skocz|notacja n|widełki/.test(title)){piece="n";from="b1";to="c3";prompt="Przesuń skoczka z b1 na c3.";why="Skoczek wykonuje ruch w kształcie litery L i jako jedyna figura przeskakuje inne figury."}
+ else if(/hetman/.test(title)){piece="q";from="d1";to="d4";prompt="Przesuń hetmana z d1 na d4.";why="Hetman łączy ruch wieży i gońca: porusza się po liniach prostych i przekątnych."}
+ else if(/król|roszad|bezpieczeństwo/.test(title)){piece="k";from="e1";to="e2";prompt="Przesuń króla z e1 na e2.";why="Król porusza się o jedno pole w dowolnym kierunku, ale nie może wejść na pole atakowane."}
+ else if(/szach|mat|pat/.test(title)){piece="r";from="e1";to="e7";prompt="Daj szacha wieżą: przesuń ją z e1 na e7.";why="Wieża na e7 atakuje króla na e8 wzdłuż kolumny. Szach oznacza, że król jest atakowany."}
+ else if(/centrum|rozwój|otwarcie|obrona|gambit|partia/.test(title)){piece="p";from="e2";to="e4";prompt="Zajmij centrum: przesuń pionka z e2 na e4.";why="Ruch e4 zajmuje centrum i otwiera drogę gońcowi oraz hetmanowi."}
+ else if(/wymiana|wartość/.test(title)){piece="r";from="a1";to="a4";prompt="Aktywuj wieżę ruchem z a1 na a4.";why="Wieża jest zwykle warta około pięciu punktów. Warto porównywać wartość figur przed wymianą."}
+ else if(/legalny ruch|fair play/.test(title)){piece="n";from="b1";to="c3";prompt="Wykonaj legalny ruch skoczkiem z b1 na c3.";why="Legalny ruch nie może zostawić własnego króla pod szachem. Szachownica pokazuje tylko dozwolone pola."}
+ else if(/ofiara|tempo|planowanie|obrona figury|aktywna figura/.test(title)){piece="q";from="d1";to="d4";prompt="Popraw pozycję hetmana: przesuń go z d1 na d4.";why="Przed ruchem sprawdź, czy figura będzie bezpieczna i czy ruch tworzy konkretną groźbę."}
+ const pieces=[["h1","w","k"],["h8","b","k"],[from,"w",piece]];
+ const fen=fenFromPieces(pieces),game=new Chess(fen);
+ const move=game.moves({square:from,verbose:true}).find(m=>m.to===to);
+ if(!move)throw new Error("Invalid task for lesson "+id+" "+fen+" "+from+to);
+ return {game,move,prompt,why,from,to,piece};
+}
+const coachSVG='<svg class="coach-avatar" viewBox="0 0 140 150" role="img" aria-label="Trener szachowy MamaChess"><defs><linearGradient id="coachCoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#334967"/><stop offset="1" stop-color="#172840"/></linearGradient><linearGradient id="coachSkin" x1="0" x2="1"><stop stop-color="#f2c9a7"/><stop offset="1" stop-color="#d99d79"/></linearGradient></defs><ellipse cx="70" cy="142" rx="48" ry="7" fill="#16263b" opacity=".12"/><path d="M22 137 Q25 92 48 88 L92 88 Q116 97 119 137Z" fill="url(#coachCoat)"/><path d="M51 89 L70 113 L88 89 L80 137 L61 137Z" fill="#f3f0e9"/><path d="M49 90 L70 111 L61 124 L42 97Z M91 90 L70 111 L80 124 L99 97Z" fill="#d2ad68"/><path d="M43 47 Q42 13 70 12 Q100 14 99 49 L95 75 Q88 94 70 95 Q51 92 45 74Z" fill="url(#coachSkin)"/><path d="M42 49 Q34 19 58 8 Q89 -1 103 26 Q109 39 99 54 L93 36 Q75 42 57 29 Q54 43 42 49Z" fill="#5a4438"/><path d="M45 47 Q37 31 44 19 Q33 30 39 49Z M96 45 Q105 29 98 18 Q111 30 101 50Z" fill="#46372f"/><path d="M55 56 Q61 51 66 56 M76 56 Q83 51 88 56" fill="none" stroke="#573d34" stroke-width="2.6" stroke-linecap="round"/><circle cx="61" cy="61" r="2.6" fill="#283448"/><circle cx="82" cy="61" r="2.6" fill="#283448"/><path d="M70 63 L67 73 L73 74" fill="none" stroke="#bd8064" stroke-width="1.8" stroke-linecap="round"/><path d="M61 81 Q70 87 80 80" fill="none" stroke="#8e5148" stroke-width="2.3" stroke-linecap="round"/><path d="M48 43 Q56 34 66 41 M75 41 Q86 33 94 43" fill="none" stroke="#4b3932" stroke-width="3" stroke-linecap="round"/></svg>';
+function coachSay(box,message,tone=""){
+ box.innerHTML=coachSVG+'<div class="coach-speech '+tone+'"><b>Trener Leon</b><span>'+message+'</span></div>';
 }
 function finishLesson(id,overlay,scoreText,special=false){
  const first=!p.done.includes(id);
- if(first){p.done.push(id);p.lessons=p.done.length;p.xp+=10;practice();save()}
+ if(first){p.done.push(id);p.done.sort((a,b)=>a-b);p.lessons=p.done.length;p.xp+=10;practice();save()}
  overlay.innerHTML='<div class="lesson-modal lesson-result"><div class="result-medal">'+(special?'<span class="double-exclaim-badge">!!</span>':"♟")+'</div><span class="tag">LEKCJA UKOŃCZONA</span><h2>Świetny ruch!</h2><p>'+scoreText+'</p><div class="result-xp">+'+(first?10:0)+' XP</div><button class="primary-button close-result">Wróć do kursu</button></div>';
  overlay.querySelector(".close-result").onclick=()=>{overlay.remove();renderLessons()};
 }
 function runBoardLesson(id,challenge,special=false){
  let from=null,finished=false;
  const overlay=document.createElement("div");overlay.className="lesson-overlay";
- overlay.innerHTML='<div class="lesson-modal lesson-experience lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-modal-top"><span class="lesson-step"></span><span class="lesson-xp">+10 XP</span></div><div class="lesson-progress"><span style="width:0%"></span></div><div class="lesson-kind">ZADANIE PRAKTYCZNE</div><h2 class="lesson-prompt"></h2><p class="lesson-instruction-text"></p><div class="lesson-board chessboard"></div><div class="lesson-feedback" aria-live="polite">Wybierz dowolną własną figurę.</div><div class="lesson-footer"><span class="lesson-count">1 ruch</span></div></div>';
+ overlay.innerHTML='<div class="lesson-modal lesson-experience lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-modal-top"><span class="lesson-step"></span><span class="lesson-xp">+10 XP</span></div><div class="lesson-progress"><span style="width:0%"></span></div><div class="lesson-kind">ZADANIE PRAKTYCZNE</div><h2 class="lesson-prompt"></h2><div class="lesson-coach"></div><p class="lesson-instruction-text"></p><div class="lesson-board chessboard"></div><div class="lesson-feedback" aria-live="polite"></div><div class="lesson-footer"><span class="lesson-count">Wykonaj 1 ruch</span></div></div>';
  document.body.append(overlay);
- const board=overlay.querySelector(".lesson-board"),feedback=overlay.querySelector(".lesson-feedback");
+ const board=overlay.querySelector(".lesson-board"),feedback=overlay.querySelector(".lesson-feedback"),coach=overlay.querySelector(".lesson-coach");
  overlay.querySelector(".lesson-step").textContent=special?"WYZWANIE SPECJALNE · !!":"LEKCJA "+String(id+1).padStart(2,"0");
  overlay.querySelector(".lesson-prompt").textContent=challenge.prompt;
- overlay.querySelector(".lesson-instruction-text").textContent=challenge.hint;
+ overlay.querySelector(".lesson-instruction-text").textContent="Kliknij figurę, a potem jedno z oznaczonych pól. Wszystkie figury poruszają się zgodnie z prawdziwymi zasadami szachów.";
+ coachSay(coach,"Cześć! Jestem Leon. Wybierz figurę na planszy. Pokażę Ci jej legalne ruchy.");
  const close=()=>{selected=null;overlay.remove()};overlay.querySelector(".modal-close").onclick=close;
- function draw(){selected=from;const legal=from?challenge.game.moves({square:from,verbose:true}):[];board.innerHTML=boardHTML(challenge.game,null,legal);board.querySelectorAll("[data-sq]").forEach(cell=>cell.onclick=()=>click(cell.dataset.sq))}
+ function draw(wrong=null){selected=from;const legal=from?challenge.game.moves({square:from,verbose:true}):[];board.innerHTML=boardHTML(challenge.game,wrong,legal);board.querySelectorAll("[data-sq]").forEach(cell=>cell.onclick=()=>click(cell.dataset.sq))}
+ function explainWrong(sq,attempt){
+  const piece=challenge.game.get(attempt);
+  if(!piece)return "To pole jest puste. Wybierz figurę, która stoi na planszy.";
+  const names={p:"Pionek",r:"Wieża",n:"Skoczek",b:"Goniec",q:"Hetman",k:"Król"};
+  const movement={p:"Pionek idzie do przodu, a bije po skosie.",r:"Wieża porusza się tylko po rzędach i kolumnach.",n:"Skoczek porusza się w kształcie litery L.",b:"Goniec porusza się wyłącznie po przekątnych.",q:"Hetman porusza się po liniach prostych i przekątnych.",k:"Król porusza się o jedno pole i nie może wejść pod szacha."};
+  return names[piece.type]+": "+movement[piece.type]+" To pole nie jest legalnym celem.";
+ }
  function click(sq){
   if(finished)return;
   if(from){
-   const candidate=challenge.game.moves({square:from,verbose:true}).find(m=>m.to===sq);
+   const legal=challenge.game.moves({square:from,verbose:true}),candidate=legal.find(m=>m.to===sq);
    if(candidate){
     if(candidate.from===challenge.move.from&&candidate.to===challenge.move.to){
-     challenge.game.move({from:candidate.from,to:candidate.to,promotion:"q"});finished=true;from=null;selected=null;
-     if(special){if(!p.achievements.includes("double-exclamation"))p.achievements.push("double-exclamation");save()}
-     finishLesson(id,overlay,special?"Najlepszy ruch! Zdobyto osiągnięcie „Ruch na 2 wykrzykniki”.":"Poprawnie! "+challenge.prompt,special);
+     const played=challenge.game.move({from:candidate.from,to:candidate.to,promotion:"q"});finished=true;from=null;selected=null;
+     const explain=special?"To najlepszy ruch w tej pozycji. Skoczek z f3 zbija pionka na e5 i zdobywa ważny punkt w centrum.":challenge.why;
+     coachSay(coach,explain,"success");
+     if(special){if(!p.achievements.includes("double-exclamation"))p.achievements.push("double-exclamation");save();const badge=document.createElement("div");badge.className="blue-double-badge";badge.textContent="!!";coach.append(badge)}
+     feedback.textContent=special?"!! Najlepszy ruch!":"Świetnie! "+played.san;
+     feedback.className="lesson-feedback good";
+     draw();
+     setTimeout(()=>finishLesson(id,overlay,special?"Najlepszy ruch! Zdobyto osiągnięcie „Ruch na 2 wykrzykniki”.":explain,special),950);
      return;
     }
-    from=null;draw();feedback.textContent="✕ Zły ruch. Spróbuj ponownie.";feedback.className="lesson-feedback bad";
-    const cell=board.querySelector('[data-sq="'+sq+'"]');if(cell){cell.classList.add("wrong-move");const x=document.createElement("span");x.className="wrong-x";x.textContent="×";cell.append(x)}
+    const san=candidate.san,fromSq=candidate.from;
+    from=null;draw(sq);feedback.textContent="✕ Zły ruch: "+san;feedback.className="lesson-feedback bad";
+    coachSay(coach,"Ten ruch jest legalny, ale nie wykonuje zadania. "+challenge.why+" Spróbuj ponownie.","error");
     return;
    }
+   if(sq===from){from=null;draw();coachSay(coach,"Odznaczyłem figurę. Wybierz dowolną własną figurę.");return}
+   const attempted=from;from=null;draw(sq);feedback.textContent="✕ Zły ruch";feedback.className="lesson-feedback bad";
+   coachSay(coach,explainWrong(sq,attempted),"error");return;
   }
   const pc=challenge.game.get(sq);
   if(pc&&pc.color===challenge.game.turn()){
-   from=sq;feedback.textContent="Wybrano figurę. Kropki pokazują wszystkie jej legalne ruchy.";feedback.className="lesson-feedback";
-  }else if(from){
-   from=null;draw();feedback.textContent="✕ Zły ruch. To pole nie jest legalnym celem.";feedback.className="lesson-feedback bad";
-   const cell=board.querySelector('[data-sq="'+sq+'"]');if(cell){cell.classList.add("wrong-move");const x=document.createElement("span");x.className="wrong-x";x.textContent="×";cell.append(x)}
-   return;
+   from=sq;draw();feedback.textContent="Wybrano "+({p:"pionka",r:"wieżę",n:"skoczka",b:"gońca",q:"hetmana",k:"króla"}[pc.type])+".";
+   coachSay(coach,"Dobrze, zaznaczyłaś figurę. Kropki pokazują wszystkie jej legalne ruchy. Zwróć uwagę na cel zadania.");
   }else{
-   feedback.textContent="Wybierz figurę swojego koloru.";feedback.className="lesson-feedback";
+   feedback.textContent="Wybierz własną figurę.";feedback.className="lesson-feedback";
+   coachSay(coach,"To pole nie zawiera Twojej figury. Wybierz białą figurę, którą chcesz ruszyć.");
   }
-  draw();
  }
  draw();
 }
 function lesson(id){
- if(id>0&&!p.done.includes(id-1))return;
+ if(!lessonUnlocked(id)){const prev=lessons[id-1]?.title||"poprzednią lekcję";return}
  currentLessonId=id;
- runBoardLesson(id,makeLessonChallenge(id,0));
+ runBoardLesson(id,lessonTask(id));
 }
 function bestMoveLesson(){
  const fen="rnb1k1r1/p1q2ppp/2p2n2/1p1pp3/4P3/BBP1RN2/P1PP1PPP/R2Q2K1 w - - 0 1";
  const game=new Chess(fen),move=game.moves({square:"f3",verbose:true}).find(m=>m.to==="e5");
  if(!move){console.error("Special best move puzzle position invalid");return}
- runBoardLesson(59,{game,move,prompt:"Znajdź najlepszy ruch! Skoczek na f3 może zbić pionka na e5.",hint:"Biały skoczek stoi na f3, czarny pionek na e5. Znajdź bicie skoczkiem."},true);
+ runBoardLesson(59,{game,move,prompt:"Znajdź najlepszy ruch! Skoczek na f3 może zbić pionka na e5.",why:"Skoczek z f3 bije pionka na e5. To taktyczne uderzenie i najlepszy ruch w zadanej pozycji."},true);
 }
-
 const bots=[["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"]];
 let bot=0,chess=new Chess(),flipped=false,selected=null,gameRecorded=false;
 function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$$("[data-bot]").forEach(b=>b.onclick=()=>{bot=+b.dataset.bot;botList();drawGame()})}botList();
