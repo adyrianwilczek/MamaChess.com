@@ -58,10 +58,10 @@ function makeLessonChallenge(id,step){
  else {prompt="Znajdź właściwy ruch związany z tematem: "+lessons[id].title+".";hint="Wybierz figurę i przeanalizuj legalne pola."}
  return {game,move,prompt,hint};
 }
-function finishLesson(id,overlay,scoreText){
+function finishLesson(id,overlay,scoreText,special=false){
  const first=!p.done.includes(id);
  if(first){p.done.push(id);p.lessons=p.done.length;p.xp+=10;practice();save()}
- overlay.innerHTML='<div class="lesson-modal lesson-result"><div class="result-medal">♟</div><span class="tag">LEKCJA UKOŃCZONA</span><h2>Świetny ruch!</h2><p>'+scoreText+'</p><div class="result-xp">+'+(first?10:0)+' XP</div><button class="primary-button close-result">Wróć do kursu</button></div>';
+ overlay.innerHTML='<div class="lesson-modal lesson-result"><div class="result-medal">'+(special?'<span class="double-exclaim-badge">!!</span>':"♟")+'</div><span class="tag">LEKCJA UKOŃCZONA</span><h2>Świetny ruch!</h2><p>'+scoreText+'</p><div class="result-xp">+'+(first?10:0)+' XP</div><button class="primary-button close-result">Wróć do kursu</button></div>';
  overlay.querySelector(".close-result").onclick=()=>{overlay.remove();renderLessons()};
 }
 function runBoardLesson(id,challenge,special=false){
@@ -83,7 +83,7 @@ function runBoardLesson(id,challenge,special=false){
     if(candidate.from===challenge.move.from&&candidate.to===challenge.move.to){
      challenge.game.move({from:candidate.from,to:candidate.to,promotion:"q"});finished=true;from=null;selected=null;
      if(special){if(!p.achievements.includes("double-exclamation"))p.achievements.push("double-exclamation");save()}
-     finishLesson(id,overlay,special?"🔵 !! Najlepszy ruch! Zdobyto osiągnięcie „Ruch na 2 wykrzykniki”.":"Poprawnie! "+challenge.prompt);
+     finishLesson(id,overlay,special?"Najlepszy ruch! Zdobyto osiągnięcie „Ruch na 2 wykrzykniki”.":"Poprawnie! "+challenge.prompt,special);
      return;
     }
     from=null;draw();feedback.textContent="✕ Zły ruch. Spróbuj ponownie.";feedback.className="lesson-feedback bad";
@@ -111,7 +111,7 @@ function lesson(id){
  runBoardLesson(id,makeLessonChallenge(id,0));
 }
 function bestMoveLesson(){
- const fen="rnb1k1r1/p1qp1ppp/2p2n2/1p1pp3/4P3/BBP1RN2/P1PP1PPP/R2Q2K1 w - - 0 1";
+ const fen="rnb1k1r1/p1q2ppp/2p2n2/1p1pp3/4P3/BBP1RN2/P1PP1PPP/R2Q2K1 w - - 0 1";
  const game=new Chess(fen),move=game.moves({square:"f3",verbose:true}).find(m=>m.to==="e5");
  if(!move){console.error("Special best move puzzle position invalid");return}
  runBoardLesson(59,{game,move,prompt:"Znajdź najlepszy ruch! Skoczek na f3 może zbić pionka na e5.",hint:"Biały skoczek stoi na f3, czarny pionek na e5. Znajdź bicie skoczkiem."},true);
