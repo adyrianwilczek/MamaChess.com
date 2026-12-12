@@ -82,7 +82,7 @@ function runBoardLesson(id,challenge,special=false){
  overlay.querySelector(".lesson-instruction-text").textContent="Kliknij figurę, a potem jedno z oznaczonych pól. Wszystkie figury poruszają się zgodnie z prawdziwymi zasadami szachów.";
  coachSay(coach,"Cześć! Jestem Leon. Wybierz figurę na planszy. Pokażę Ci jej legalne ruchy.");
  const close=()=>{selected=null;overlay.remove()};overlay.querySelector(".modal-close").onclick=close;
- function draw(wrong=null){selected=from;const legal=from?challenge.game.moves({square:from,verbose:true}):[];board.innerHTML=boardHTML(challenge.game,wrong,legal);board.querySelectorAll("[data-sq]").forEach(cell=>cell.onclick=()=>click(cell.dataset.sq))}
+ function draw(wrong=null){const legal=from?challenge.game.moves({square:from,verbose:true}):[];board.innerHTML=boardHTML(challenge.game,wrong,legal,false,from);board.querySelectorAll("[data-sq]").forEach(cell=>cell.onclick=()=>click(cell.dataset.sq))}
  function explainWrong(sq,attempt){
   const piece=challenge.game.get(attempt);
   if(!piece)return "To pole jest puste. Wybierz figurę, która stoi na planszy.";
@@ -93,6 +93,8 @@ function runBoardLesson(id,challenge,special=false){
  function click(sq){
   if(finished)return;
   if(from){
+   const clickedPiece=challenge.game.get(sq);
+   if(clickedPiece&&clickedPiece.color===challenge.game.turn()&&sq!==from){from=sq;draw();feedback.textContent="Zaznaczono inną figurę. Kropki pokazują jej legalne ruchy.";feedback.className="lesson-feedback";coachSay(coach,"Możesz zmienić wybraną figurę. Kropki pokazują jej dozwolone ruchy.");return}
    const legal=challenge.game.moves({square:from,verbose:true}),candidate=legal.find(m=>m.to===sq);
    if(candidate){
     if(candidate.from===challenge.move.from&&candidate.to===challenge.move.to){
@@ -140,23 +142,23 @@ const bots=[["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Em
 let bot=0,playerColor="b",chess=new Chess("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"),flipped=true,selected=null,gameRecorded=false,botTimer=null;
 function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$$("[data-bot]").forEach(b=>b.onclick=()=>{bot=+b.dataset.bot;botList();drawGame()})}botList();
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
-function boardHTML(g,highlight=null,legalSquares=[]){
+function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSquare=null){
  const a=g.board();let h="";
  const glyph={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
  const labels={k:"król",q:"hetman",r:"wieża",b:"goniec",n:"skoczek",p:"pionek"};
- for(let rr=0;rr<8;rr++){const r=flipped?rr:7-rr;
-  for(let cc=0;cc<8;cc++){const c=flipped?7-cc:cc,sq=String.fromCharCode(97+c)+(r+1),pc=a[r][c],light=(r+c)%2===1;
+ for(let rr=0;rr<8;rr++){const boardRow=orientation?7-rr:rr;
+  for(let cc=0;cc<8;cc++){const boardCol=orientation?7-cc:cc,rank=8-boardRow,sq=String.fromCharCode(97+boardCol)+rank,pc=a[boardRow][boardCol],light=(boardRow+boardCol)%2===1;
    const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured);
-   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selected===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+'" data-sq="'+sq+'">'+
+   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+'" data-sq="'+sq+'">'+
     (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+(highlight===sq?'<span class="wrong-x" aria-hidden="true">×</span>':"")+
     (isLegal?'<span class="'+(isCapture?'move-capture':'move-dot')+'" aria-hidden="true"></span>':"")+
-    (cc===0?'<span class="coord rank">'+(r+1)+'</span>':"")+(rr===7?'<span class="coord file">'+String.fromCharCode(97+c)+'</span>':"")+'</button>';
+    (cc===0?'<span class="coord rank">'+rank+'</span>':"")+(rr===7?'<span class="coord file">'+String.fromCharCode(97+boardCol)+'</span>':"")+'</button>';
   }
  }
  return h;
 }
 function recordGameIfFinished(){if(!chess.isGameOver()||gameRecorded)return;gameRecorded=true;p.games++;if(chess.isCheckmate()&&chess.turn()===playerColor){p.wins++;p.xp+=20;p.elo+=12;$("#gameStatus").textContent="Mat! Wygrywasz partię. +20 XP";}else if(chess.isCheckmate()){$("#gameStatus").textContent="Mat. Tym razem wygrywa bot."; }else{p.draws++;$("#gameStatus").textContent="Remis. Dobra partia!";}save()}
-function drawGame(){let b=bots[bot];$("#opponentName").textContent=b[0];$("#opponentRating").textContent=b[1]+" ELO · "+b[2];$("#botAvatar").textContent=b[3];let legal=selected?chess.moves({square:selected,verbose:true}):[];$("#gameBoard").innerHTML=boardHTML(chess,null,legal);$$("[data-sq]").forEach(s=>s.onclick=()=>gameClick(s.dataset.sq));$("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?"Mat! Partia zakończona.":"Partia zakończona remisem."):chess.turn()===playerColor?"Twoja kolej, grasz czarnymi od dołu.":"Ruch białych...";recordGameIfFinished()}
+function drawGame(){let b=bots[bot];$("#opponentName").textContent=b[0];$("#opponentRating").textContent=b[1]+" ELO · "+b[2];$("#botAvatar").textContent=b[3];let legal=selected?chess.moves({square:selected,verbose:true}):[];$("#gameBoard").innerHTML=boardHTML(chess,null,legal,flipped,selected);$$("[data-sq]").forEach(s=>s.onclick=()=>gameClick(s.dataset.sq));$("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?"Mat! Partia zakończona.":"Partia zakończona remisem."):chess.turn()===playerColor?"Twoja kolej, grasz czarnymi od dołu.":"Ruch białych...";recordGameIfFinished()}
 function gameClick(sq){
  if(chess.isGameOver()||chess.turn()!==playerColor)return;
  if(selected){
@@ -168,7 +170,7 @@ function botMove(){if(chess.isGameOver())return;let ms=chess.moves({verbose:true
 $("#resetGameBtn").onclick=()=>{clearTimeout(botTimer);chess=new Chess("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");playerColor="b";flipped=true;selected=null;gameRecorded=false;drawGame()};$("#undoBtn").onclick=()=>{clearTimeout(botTimer);if(chess.history().length&&!gameRecorded){chess.undo();if(chess.history().length&&chess.turn()!==playerColor)chess.undo();selected=null;drawGame()}};$("#flipBtn").onclick=()=>{flipped=!flipped;drawGame()};
 const puzzles=[{t:"Znajdź szacha",fen:"4k3/8/8/8/8/8/4R3/4K3 w - - 0 1",f:"e2",to:"e8",hint:"Wieża może zaatakować króla wzdłuż kolumny."},{t:"Aktywny skoczek",fen:"4k3/8/8/8/8/2N5/8/4K3 w - - 0 1",f:"c3",to:"d5",hint:"Skoczek porusza się po literze L."},{t:"Ruch gońca",fen:"4k3/8/8/8/8/8/2B5/4K3 w - - 0 1",f:"c2",to:"d3",hint:"Goniec porusza się po przekątnej."}];let pi=0,pg=new Chess(puzzles[0].fen),ps=null,solved=false;
 function drawPuzzle(){let q=puzzles[pi];$("#puzzleTitle").textContent=q.t;$("#puzzleHint").textContent="Białe są na ruchu. Wybierz figurę i pole docelowe.";$("#puzzleFeedback").textContent="";pg=new Chess(q.fen);ps=null;solved=false;drawPuzzleBoard()}
-function drawPuzzleBoard(){let legal=ps?pg.moves({square:ps,verbose:true}):[];$("#puzzleBoard").innerHTML=boardHTML(pg,ps,legal);$$("[data-sq]").forEach(s=>s.onclick=()=>puzzleClick(s.dataset.sq))}
+function drawPuzzleBoard(){let legal=ps?pg.moves({square:ps,verbose:true}):[];$("#puzzleBoard").innerHTML=boardHTML(pg,ps,legal,false,ps);$$("[data-sq]").forEach(s=>s.onclick=()=>puzzleClick(s.dataset.sq))}
 function puzzleClick(sq){if(solved)return;let q=puzzles[pi];if(ps){if(ps===q.f&&sq===q.to){solved=true;$("#puzzleFeedback").textContent="Dobrze! Znalazłeś wskazany ruch.";$("#puzzleFeedback").className="feedback good";p.puzzles++;p.elo+=5;p.xp+=5;practice();save()}else{$("#puzzleFeedback").textContent="To nie ten ruch. Spróbuj jeszcze raz." ;$("#puzzleFeedback").className="feedback bad"}ps=null}else{ps=sq;$("#puzzleFeedback").textContent=sq===q.f?"Teraz wybierz pole docelowe.":"Wybierz białą figurę."}drawPuzzleBoard()}
 $("#hintBtn").onclick=()=>$("#puzzleHint").textContent=puzzles[pi].hint;$("#newPuzzleBtn").onclick=()=>{pi=(pi+1)%puzzles.length;drawPuzzle()};drawPuzzle();
 const openings=[["♘","Partia włoska","Klasyczne otwarcie. Białe szybko rozwijają skoczka i gońca.","1. e4 e5 2. Nf3 Nc6 3. Bc4"],["♞","Obrona sycylijska","Czarne odpowiadają na e4 ruchem c5 i walczą o centrum.","1. e4 c5 2. Nf3 d6"],["♖","Gambit hetmański","Białe oferują pionka c4, by zdobyć wpływ na centrum.","1. d4 d5 2. c4"],["♙","Partia hiszpańska","Białe rozwijają gońca na b5 i naciskają na skoczka c6.","1. e4 e5 2. Nf3 Nc6 3. Bb5"],["♗","Obrona francuska","Czarne odpowiadają na e4 ruchem e6.","1. e4 e6 2. d4 d5"],["♕","Gambit królewski","Białe oferują pionka f, aby otworzyć linie.","1. e4 e5 2. f4"]];
