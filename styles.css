@@ -111,3 +111,19 @@ body{background:#f4f6f9}
 .lesson-board .square{font-size:clamp(22px,4vw,43px)}
 .lesson-footer{font-size:11px;color:#8590a1;margin-top:8px}
 @media(max-width:760px){.lesson-board{width:min(100%,calc(100vw - 90px))}.piece-glyph{font-size:clamp(26px,7vw,39px)}}
+
+/* Coach Leon: illustrated SVG tutor and clear feedback states */
+.lesson-coach{display:flex;align-items:center;gap:14px;padding:12px 15px;margin:12px 0 15px;border:1px solid #e8e3d8;border-radius:16px;background:linear-gradient(120deg,#fbf8f0,#fff);min-height:105px;position:relative}
+.coach-avatar{width:78px;height:88px;flex:0 0 78px;filter:drop-shadow(0 3px 3px #1a2a3a22)}
+.coach-speech{display:flex;flex-direction:column;gap:5px;color:#344258;font-size:13px;line-height:1.55}
+.coach-speech b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a27c3e}
+.coach-speech.success b{color:#23845d}
+.coach-speech.error b{color:#c34d4d}
+.coach-speech.error span{color:#9e3f3f}
+.blue-double-badge{position:absolute;right:13px;top:10px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:#e7f2ff;border:2px solid #3789e8;color:#1672d3;font-weight:900;font-size:22px;box-shadow:0 3px 12px #2878c533}
+.square.wrong-move{outline:3px solid #df4b4b;outline-offset:-3px}
+.wrong-x{position:absolute;z-index:7;inset:0;display:grid;place-items:center;color:#fff;font-size:clamp(28px,5vw,46px);font-weight:900;text-shadow:0 1px 5px #9d2020;background:#d83f3f55;pointer-events:none}
+.course-card.locked{opacity:.68}
+.course-card button:disabled{opacity:.48;cursor:not-allowed}
+.double-exclaim-badge{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#e8f3ff;border:2px solid #3989e8;color:#1672d3;font-size:28px;font-weight:900}
+@media(max-width:600px){.lesson-coach{gap:9px;padding:9px}.coach-avatar{width:62px;height:75px;flex-basis:62px}.coach-speech{font-size:12px}}
