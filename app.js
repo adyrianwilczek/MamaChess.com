@@ -112,9 +112,13 @@ function lessonTask(id){
  ];
  if(!tasks[id])throw new Error("Brak zadania dla lekcji "+(id+1));
  const challenge=tasks[id]();
- // Szach i mat są oceniane po skutku ruchu, a nie po jednej zaprogramowanej trasie.
- if(id===12)challenge.goal=(game,move)=>{game.move({from:move.from,to:move.to,promotion:"q"});const ok=game.isCheck();game.undo();return ok};
- if([13,33,54,55,56].includes(id))challenge.goal=(game,move)=>{game.move({from:move.from,to:move.to,promotion:"q"});const ok=game.isCheckmate();game.undo();return ok};
+ // Cele taktyczne oceniamy po rezultacie ruchu, a nie po zaprogramowanym polu docelowym.
+ const rule=challenge.why.toLowerCase();
+ if(rule.includes("daje mata")||rule.includes("daje mat")||rule.includes("mat wzdłuż")||rule.includes("hetman daje mata")||rule.includes("wieża daje mata")){
+  challenge.goal=(game,move)=>{game.move({from:move.from,to:move.to,promotion:"q"});const ok=game.isCheckmate();game.undo();return ok};
+ }else if(rule.includes("szach")&& (rule.includes("atak")||rule.includes("króla")||rule.includes("król jest"))){
+  challenge.goal=(game,move)=>{game.move({from:move.from,to:move.to,promotion:"q"});const ok=game.isCheck();game.undo();return ok};
+ }
  return challenge;
 }
 
@@ -259,6 +263,7 @@ function drawGame(){
 }
 function gameClick(sq){
  if(!gameStarted||chess.isGameOver()||chess.turn()!==playerColor)return;
+ if(selected===sq){selected=null;drawGame();return}
  if(selected){
   const legal=chess.moves({square:selected,verbose:true});
   const candidate=legal.find(m=>m.to===sq);
@@ -266,7 +271,10 @@ function gameClick(sq){
    try{
     chess.move({from:selected,to:sq,promotion:"q"});
     selected=null;drawGame();
-    if(!chess.isGameOver()){clearTimeout(botTimer);botTimer=setTimeout(botMove,350)}
+    if(!chess.isGameOver()){
+     clearTimeout(botTimer);
+     botTimer=setTimeout(()=>{if(gameStarted&&!chess.isGameOver()&&chess.turn()!==playerColor)botMove()},400);
+    }
     return;
    }catch(e){console.warn("Nie udało się wykonać ruchu:",e)}
   }
@@ -279,16 +287,19 @@ function botMove(){
  if(!gameStarted||chess.isGameOver()||chess.turn()===playerColor)return;
  const moves=chess.moves({verbose:true});
  if(!moves.length){drawGame();return}
- const evaluate=m=>((m.captured?10:0)+(m.san.includes("#")?1000:0)+(m.san.includes("+")?3:0)+(m.promotion?8:0));
- const ranked=moves.slice().sort((a,b)=>evaluate(b)-evaluate(a));
- const rating=bots[bot][1];
- let choice;
- if(rating<500)choice=ranked[Math.floor(Math.random()*ranked.length)];
- else if(rating<1000)choice=ranked[Math.floor(Math.random()*Math.min(7,ranked.length))];
- else if(rating<2500)choice=Math.random()<.75?ranked[0]:ranked[Math.floor(Math.random()*Math.min(4,ranked.length))];
- else choice=ranked[0];
+ // Preferuj mata, potem szacha i bicie. Odrzuć ruchy, po których bot sam pozostaje pod szachem (chess.js filtruje je).
+ const scored=moves.map(move=>{
+  const before=chess.fen();
+  let score=(move.captured?4:0)+(move.san.includes("+")?7:0)+(move.san.includes("#")?1000:0)+(move.promotion?8:0);
+  chess.move({from:move.from,to:move.to,promotion:"q"});
+  if(chess.isCheckmate())score+=1000;
+  chess.undo();
+  return {move,score};
+ }).sort((a,b)=>b.score-a.score);
+ const rating=bots[bot][1],pool=rating<500?scored:rating<1000?scored.slice(0,Math.min(7,scored.length)):rating<2500?scored.slice(0,Math.min(4,scored.length)):scored.slice(0,1);
+ const choice=pool[Math.floor(Math.random()*pool.length)].move;
  try{chess.move({from:choice.from,to:choice.to,promotion:"q"});}catch(error){console.error("Bot nie wykonał ruchu:",error);return}
- drawGame();
+ selected=null;drawGame();
 }
 $("#resetGameBtn").onclick=chooseGameColor;
 $("#undoBtn").onclick=()=>{
