@@ -143,3 +143,34 @@ body{background:#f4f6f9}
 .square.dark.legal-target .move-dot{background:#fff0cddd}
 .square.legal-target .move-capture{border-width:5px;border-color:#236b4cdd}
 .square.dark.legal-target .move-capture{border-color:#fff0cddd}
+
+/* Practical lesson: solve first, then learn and collect the reward. */
+.lesson-teaching{margin:17px 0 5px;padding:20px;border:1px solid #dcebe2;border-radius:16px;background:linear-gradient(145deg,#f0faf4,#fff)}
+.lesson-teaching[hidden]{display:none}
+.lesson-teaching-kicker{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#27865b}
+.lesson-teaching h3{margin:7px 0 8px;font-size:19px;color:#243b32}
+.lesson-teaching-text{font-size:14px;line-height:1.7;color:#31483e;margin:0 0 10px}
+.lesson-teaching-example{padding:12px 14px;border-radius:10px;background:#fff;border:1px solid #e4eee8;color:#66766d;font-size:12px;line-height:1.6;margin-bottom:14px}
+.lesson-complete-button{width:100%;min-height:46px}
+.lesson-board-modal .lesson-progress span{transition:width .3s ease}
+/* Select a side before a game starts. */
+.color-picker-panel{max-width:900px;margin:12px auto 22px;padding:clamp(23px,4vw,40px);border-radius:20px;background:linear-gradient(140deg,#fff 0%,#fbf8f0 100%);box-shadow:0 14px 40px #1c2b4512}
+.color-picker-panel h2{font-size:clamp(23px,3vw,30px);margin:9px 0}
+.color-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:24px}
+.color-choice{display:flex;align-items:center;gap:15px;padding:19px;border:1px solid #e5e9ef;border-radius:15px;background:#fff;text-align:left;color:var(--ink);cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.color-choice:hover{transform:translateY(-3px);border-color:#d2b16d;box-shadow:0 10px 24px #1c2b4510}
+.color-king{width:56px;height:56px;flex:0 0 56px;display:grid;place-items:center;border-radius:14px;font:48px "DejaVu Sans",serif}
+.white-king{background:#f1eee6;color:#fff;text-shadow:0 1px 2px #263247,-1px -1px #263247,1px -1px #263247}
+.black-king{background:#26364f;color:#fff;text-shadow:0 2px 3px #0008}
+.color-choice b,.color-choice small{display:block}
+.color-choice b{font-size:14px}
+.color-choice small{font-size:11px;color:var(--muted);margin-top:5px}
+.choice-arrow{margin-left:auto;color:#b38d4b;font-size:23px}
+#playLayout[hidden],#colorPicker[hidden]{display:none!important}
+/* The winning king receives a green crown; the mated king is marked in red. */
+.square.mate-winning-square{overflow:visible;z-index:4;box-shadow:inset 0 0 0 3px #22a66a}
+.mate-crown{position:absolute;z-index:8;right:1px;top:-3px;font:700 clamp(16px,2.2vw,23px) "DejaVu Sans",serif;color:#16a45d;text-shadow:0 1px 1px #fff,0 2px 4px #1235;pointer-events:none}
+.square.mate-losing-square{background-image:linear-gradient(135deg,#d94c4c22,#d94c4c55)}
+.mate-loser-king{color:#d93636!important;opacity:.72;transform:rotate(38deg) scale(.72)!important;transform-origin:center}
+.mate-loser-mark{position:absolute;z-index:7;right:1px;bottom:0;font:700 17px "DejaVu Sans",serif;color:#d93636;transform:rotate(38deg);opacity:.95;pointer-events:none}
+@media(max-width:760px){.color-choice-grid{grid-template-columns:1fr}.color-choice{padding:15px}.color-king{width:48px;height:48px;flex-basis:48px;font-size:42px}.lesson-teaching{padding:15px}}
