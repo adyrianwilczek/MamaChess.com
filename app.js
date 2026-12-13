@@ -129,7 +129,7 @@ function finishLesson(id,overlay,scoreText,special=false){
 function runBoardLesson(id,challenge,special=false){
  let from=null,finished=false;
  const overlay=document.createElement("div");overlay.className="lesson-overlay";
- overlay.innerHTML='<div class="lesson-modal lesson-experience lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-modal-top"><span class="lesson-step"></span><span class="lesson-xp">+10 XP</span></div><div class="lesson-progress"><span style="width:0%"></span></div><div class="lesson-kind">ZADANIE PRAKTYCZNE</div><h2 class="lesson-prompt"></h2><div class="lesson-coach"></div><p class="lesson-instruction-text"></p><div class="lesson-board chessboard"></div><div class="lesson-feedback" aria-live="polite"></div><div class="lesson-footer"><span class="lesson-count">Wykonaj 1 ruch</span></div></div>';
+ overlay.innerHTML='<div class="lesson-modal lesson-experience lesson-board-modal"><button class="modal-close" aria-label="Zamknij lekcję">×</button><div class="lesson-modal-top"><span class="lesson-step"></span><span class="lesson-xp">+10 XP</span></div><div class="lesson-progress"><span style="width:0%"></span></div><div class="lesson-kind">ZADANIE PRAKTYCZNE</div><h2 class="lesson-prompt"></h2><div class="lesson-coach"></div><p class="lesson-instruction-text"></p><div class="lesson-board chessboard"></div><section class="lesson-teaching" hidden><div class="lesson-teaching-kicker">WIEDZA Z TEJ LEKCJI</div><h3>Zapamiętaj tę zasadę</h3><p class="lesson-teaching-text"></p><div class="lesson-teaching-example"></div><button type="button" class="primary-button lesson-complete-button">Zrozumiałam, odbierz XP</button></section><div class="lesson-feedback" aria-live="polite"></div><div class="lesson-footer"><span class="lesson-count">Wykonaj zadanie na planszy</span></div></div>';
  document.body.append(overlay);
  const board=overlay.querySelector(".lesson-board"),feedback=overlay.querySelector(".lesson-feedback"),coach=overlay.querySelector(".lesson-coach");
  overlay.querySelector(".lesson-step").textContent=special?"WYZWANIE SPECJALNE · !!":"LEKCJA "+String(id+1).padStart(2,"0");
@@ -155,13 +155,19 @@ function runBoardLesson(id,challenge,special=false){
    if(candidate){
     if(candidate.from===challenge.move.from&&candidate.to===challenge.move.to){
      const played=challenge.game.move({from:candidate.from,to:candidate.to,promotion:"q"});finished=true;from=null;selected=null;
-     const explain=special?"To najlepszy ruch w tej pozycji. Skoczek z f3 zbija pionka na e5 i zdobywa ważny punkt w centrum.":challenge.why;
-     coachSay(coach,explain,"success");
+     const explain=special?"Skoczek z f3 bije pionka na e5. Dzięki temu zdobywa materiał, a jego ruch wykorzystuje taktyczne ustawienie figur.":challenge.why;
+     coachSay(coach,"Poprawnie! Zobacz teraz, jaka zasada kryje się za tym ruchem.","success");
      if(special){if(!p.achievements.includes("double-exclamation"))p.achievements.push("double-exclamation");save();const badge=document.createElement("div");badge.className="blue-double-badge";badge.textContent="!!";coach.append(badge)}
-     feedback.textContent=special?"!! Najlepszy ruch!":"Świetnie! "+played.san;
+     feedback.textContent=(special?"!! Najlepszy ruch! ":"Dobre rozwiązanie! ")+played.san+" · Czas na krótką lekcję.";
      feedback.className="lesson-feedback good";
      draw();
-     setTimeout(()=>finishLesson(id,overlay,special?"Najlepszy ruch! Zdobyto osiągnięcie „Ruch na 2 wykrzykniki”.":explain,special),950);
+     const teaching=overlay.querySelector(".lesson-teaching");
+     teaching.hidden=false;
+     teaching.querySelector(".lesson-teaching-text").textContent=explain;
+     teaching.querySelector(".lesson-teaching-example").textContent="W tej pozycji: "+played.san+" ("+played.from+" → "+played.to+"). Wartość lekcji: rozpoznawanie tej zasady i szukanie podobnych okazji w kolejnych partiach.";
+     overlay.querySelector(".lesson-progress span").style.width="100%";
+     overlay.querySelector(".lesson-count").textContent="Zadanie wykonane · podsumowanie";
+     overlay.querySelector(".lesson-complete-button").onclick=()=>finishLesson(id,overlay,special?"Najlepszy ruch! Zdobyto osiągnięcie „Ruch na 2 wykrzykniki”.":explain,special);
      return;
     }
     const san=candidate.san,fromSq=candidate.from;
@@ -195,35 +201,82 @@ function bestMoveLesson(){
  runBoardLesson(59,{game,move,prompt:"Znajdź najlepszy ruch! Skoczek na f3 może zbić pionka na e5.",why:"Skoczek z f3 bije pionka na e5. To taktyczne uderzenie i najlepszy ruch w zadanej pozycji."},true);
 }
 const bots=[["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"]];
-let bot=0,playerColor="b",chess=new Chess("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1"),flipped=true,selected=null,gameRecorded=false,botTimer=null;
-function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$$("[data-bot]").forEach(b=>b.onclick=()=>{bot=+b.dataset.bot;botList();drawGame()})}botList();
+let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameRecorded=false,botTimer=null,gameStarted=false;
+function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$("[data-bot]").forEach(b=>b.onclick=()=>{bot=+b.dataset.bot;botList();if(gameStarted)drawGame()})}botList();
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
-function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSquare=null){
- const a=g.board();let h="";
+function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSquare=null,showMateMarks=false){
+ const a=g.board();let h="",mateWinner=null,mateLoser=null,kingSquares={w:null,b:null};
+ if(showMateMarks&&g.isCheckmate()){
+  mateLoser=g.turn();mateWinner=mateLoser==="w"?"b":"w";
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const piece=a[r][c];if(piece&&piece.type==="k")kingSquares[piece.color]=String.fromCharCode(97+c)+(8-r)}
+ }
  const glyph={k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"};
  const labels={k:"król",q:"hetman",r:"wieża",b:"goniec",n:"skoczek",p:"pionek"};
  for(let rr=0;rr<8;rr++){const boardRow=orientation?7-rr:rr;
   for(let cc=0;cc<8;cc++){const boardCol=orientation?7-cc:cc,rank=8-boardRow,sq=String.fromCharCode(97+boardCol)+rank,pc=a[boardRow][boardCol],light=(boardRow+boardCol)%2===0;
-   const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured);
-   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+'" data-sq="'+sq+'">'+
-    (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+(highlight===sq?'<span class="wrong-x" aria-hidden="true">×</span>':"")+
+   const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured),isWinnerKing=!!pc&&pc.type==="k"&&pc.color===mateWinner,isLoserKing=!!pc&&pc.type==="k"&&pc.color===mateLoser;
+   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+(isWinnerKing?' mate-winning-square':'')+(isLoserKing?' mate-losing-square':'')+'" data-sq="'+sq+'">'+
+    (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+(isLoserKing?" mate-loser-king":"")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+
+    (isWinnerKing?'<span class="mate-crown" aria-label="Zielona korona zwycięzcy">♛</span>':"")+
+    (isLoserKing?'<span class="mate-loser-mark" aria-label="Przewrócony król">♚</span>':"")+
+    (highlight===sq?'<span class="wrong-x" aria-hidden="true">×</span>':"")+
     (isLegal?'<span class="'+(isCapture?'move-capture':'move-dot')+'" aria-hidden="true"></span>':"")+
     (cc===0?'<span class="coord rank">'+rank+'</span>':"")+(rr===7?'<span class="coord file">'+String.fromCharCode(97+boardCol)+'</span>':"")+'</button>';
   }
  }
  return h;
 }
-function recordGameIfFinished(){if(!chess.isGameOver()||gameRecorded)return;gameRecorded=true;p.games++;if(chess.isCheckmate()&&chess.turn()===playerColor){p.wins++;p.xp+=20;p.elo+=12;$("#gameStatus").textContent="Mat! Wygrywasz partię. +20 XP";}else if(chess.isCheckmate()){$("#gameStatus").textContent="Mat. Tym razem wygrywa bot."; }else{p.draws++;$("#gameStatus").textContent="Remis. Dobra partia!";}save()}
-function drawGame(){let b=bots[bot];$("#opponentName").textContent=b[0];$("#opponentRating").textContent=b[1]+" ELO · "+b[2];$("#botAvatar").textContent=b[3];let legal=selected?chess.moves({square:selected,verbose:true}):[];$("#gameBoard").innerHTML=boardHTML(chess,null,legal,flipped,selected);$$("[data-sq]").forEach(s=>s.onclick=()=>gameClick(s.dataset.sq));$("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?"Mat! Partia zakończona.":"Partia zakończona remisem."):chess.turn()===playerColor?"Twoja kolej, grasz czarnymi. Plansza jest obrócona.":"Ruch białych...";recordGameIfFinished()}
+function recordGameIfFinished(){
+ if(!chess.isGameOver()||gameRecorded)return;
+ gameRecorded=true;p.games++;
+ if(chess.isCheckmate()&&chess.turn()!==playerColor){p.wins++;p.xp+=20;p.elo+=12;$("#gameStatus").textContent="Mat! Wygrywasz partię. +20 XP";}
+ else if(chess.isCheckmate()){$("#gameStatus").textContent="Mat. Tym razem wygrywa bot.";}
+ else{p.draws++;$("#gameStatus").textContent="Remis. Dobra partia!";}
+ save();
+}
+function startGame(color){
+ clearTimeout(botTimer);playerColor=color;flipped=color==="b";chess=new Chess();selected=null;gameRecorded=false;gameStarted=true;
+ $("#colorPicker").hidden=true;$("#playLayout").hidden=false;drawGame();
+ if(chess.turn()!==playerColor)botTimer=setTimeout(botMove,450);
+}
+function chooseGameColor(){
+ clearTimeout(botTimer);gameStarted=false;selected=null;$("#playLayout").hidden=true;$("#colorPicker").hidden=false;
+}
+$("#playWhiteBtn").onclick=()=>startGame("w");
+$("#playBlackBtn").onclick=()=>startGame("b");
+function drawGame(){
+ let b=bots[bot];$("#opponentName").textContent=b[0];$("#opponentRating").textContent=b[1]+" ELO · "+b[2];$("#botAvatar").textContent=b[3];
+ let legal=selected?chess.moves({square:selected,verbose:true}):[];
+ $("#gameBoard").innerHTML=boardHTML(chess,null,legal,flipped,selected,true);
+ $$("[data-sq]").forEach(s=>s.onclick=()=>gameClick(s.dataset.sq));
+ $("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?(chess.turn()!==playerColor?"Mat! Wygrywasz partię.":"Mat. Tym razem wygrywa bot."):"Partia zakończona remisem."):chess.turn()===playerColor?("Twoja kolej, grasz "+(playerColor==="w"?"białymi":"czarnymi")+"."):"Ruch "+(playerColor==="w"?"czarnych":"białych")+"...";
+ recordGameIfFinished();
+}
 function gameClick(sq){
- if(chess.isGameOver()||chess.turn()!==playerColor)return;
+ if(!gameStarted||chess.isGameOver()||chess.turn()!==playerColor)return;
  if(selected){
   try{const m=chess.move({from:selected,to:sq,promotion:"q"});if(m){selected=null;drawGame();if(!chess.isGameOver()){clearTimeout(botTimer);botTimer=setTimeout(botMove,350)}return}}catch(e){}
  }
  const pc=chess.get(sq);selected=pc&&pc.color===playerColor?sq:null;drawGame();
 }
-function botMove(){if(chess.isGameOver())return;let ms=chess.moves({verbose:true});if(!ms.length)return;let rating=bots[bot][1],rank=ms.slice().sort((a,b)=>((b.captured?5:0)+(b.san.includes("+")?2:0))-((a.captured?5:0)+(a.san.includes("+")?2:0)));let choice=rating<1000?rank[Math.floor(Math.random()*Math.max(1,Math.floor(rank.length*.65)))]:rating<2500?(Math.random()<.72?rank[0]:rank[Math.floor(Math.random()*Math.min(5,rank.length))]):rank[0];chess.move({from:choice.from,to:choice.to,promotion:"q"});drawGame()}
-$("#resetGameBtn").onclick=()=>{clearTimeout(botTimer);chess=new Chess("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1");playerColor="b";flipped=true;selected=null;gameRecorded=false;drawGame()};$("#undoBtn").onclick=()=>{clearTimeout(botTimer);if(chess.history().length&&!gameRecorded){chess.undo();if(chess.history().length&&chess.turn()!==playerColor)chess.undo();selected=null;drawGame()}};$("#flipBtn").onclick=()=>{flipped=!flipped;drawGame()};
+function botMove(){
+ if(!gameStarted||chess.isGameOver())return;
+ let ms=chess.moves({verbose:true});if(!ms.length)return;
+ let rating=bots[bot][1],rank=ms.slice().sort((a,b)=>((b.captured?5:0)+(b.san.includes("+")?2:0))-((a.captured?5:0)+(a.san.includes("+")?2:0)));
+ let choice=rating<1000?rank[Math.floor(Math.random()*Math.max(1,Math.floor(rank.length*.65)))]:rating<2500?(Math.random()<.72?rank[0]:rank[Math.floor(Math.random()*Math.min(5,rank.length))]):rank[0];
+ chess.move({from:choice.from,to:choice.to,promotion:"q"});drawGame();
+}
+$("#resetGameBtn").onclick=chooseGameColor;
+$("#undoBtn").onclick=()=>{
+ clearTimeout(botTimer);
+ if(chess.history().length&&!gameRecorded){
+  chess.undo();
+  if(chess.history().length&&chess.turn()!==playerColor)chess.undo();
+  selected=null;drawGame();
+  if(gameStarted&&chess.turn()!==playerColor)botTimer=setTimeout(botMove,350);
+ }
+};
+$("#flipBtn").onclick=()=>{flipped=!flipped;if(gameStarted)drawGame()};
 const puzzles=[{t:"Znajdź szacha",fen:"4k3/8/8/8/8/8/4R3/4K3 w - - 0 1",f:"e2",to:"e8",hint:"Wieża może zaatakować króla wzdłuż kolumny."},{t:"Aktywny skoczek",fen:"4k3/8/8/8/8/2N5/8/4K3 w - - 0 1",f:"c3",to:"d5",hint:"Skoczek porusza się po literze L."},{t:"Ruch gońca",fen:"4k3/8/8/8/8/8/2B5/4K3 w - - 0 1",f:"c2",to:"d3",hint:"Goniec porusza się po przekątnej."}];let pi=0,pg=new Chess(puzzles[0].fen),ps=null,solved=false;
 function drawPuzzle(){let q=puzzles[pi];$("#puzzleTitle").textContent=q.t;$("#puzzleHint").textContent="Białe są na ruchu. Wybierz figurę i pole docelowe.";$("#puzzleFeedback").textContent="";pg=new Chess(q.fen);ps=null;solved=false;drawPuzzleBoard()}
 function drawPuzzleBoard(){let legal=ps?pg.moves({square:ps,verbose:true}):[];$("#puzzleBoard").innerHTML=boardHTML(pg,ps,legal,false,ps);$$("[data-sq]").forEach(s=>s.onclick=()=>puzzleClick(s.dataset.sq))}
