@@ -111,7 +111,11 @@ function lessonTask(id){
   ()=>T("b1","c3","Każda figura ma swoje zasady. Legalny ruch to podstawa fair play.","Fair play oznacza grę uczciwą, przestrzeganie zasad i szacunek dla przeciwnika.",[["b1","w",N]])
  ];
  if(!tasks[id])throw new Error("Brak zadania dla lekcji "+(id+1));
- return tasks[id]();
+ const challenge=tasks[id]();
+ // Szach i mat są oceniane po skutku ruchu, a nie po jednej zaprogramowanej trasie.
+ if(id===12)challenge.goal=(game,move)=>{game.move({from:move.from,to:move.to,promotion:"q"});const ok=game.isCheck();game.undo();return ok};
+ if([13,33,54,55,56].includes(id))challenge.goal=(game,move)=>{game.move({from:move.from,to:move.to,promotion:"q"});const ok=game.isCheckmate();game.undo();return ok};
+ return challenge;
 }
 
 const coachSVG='<svg class="coach-avatar" viewBox="0 0 140 150" role="img" aria-label="Trener szachowy MamaChess"><defs><linearGradient id="coachCoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#334967"/><stop offset="1" stop-color="#172840"/></linearGradient><linearGradient id="coachSkin" x1="0" x2="1"><stop stop-color="#f2c9a7"/><stop offset="1" stop-color="#d99d79"/></linearGradient></defs><ellipse cx="70" cy="142" rx="48" ry="7" fill="#16263b" opacity=".12"/><path d="M22 137 Q25 92 48 88 L92 88 Q116 97 119 137Z" fill="url(#coachCoat)"/><path d="M51 89 L70 113 L88 89 L80 137 L61 137Z" fill="#f3f0e9"/><path d="M49 90 L70 111 L61 124 L42 97Z M91 90 L70 111 L80 124 L99 97Z" fill="#d2ad68"/><path d="M43 47 Q42 13 70 12 Q100 14 99 49 L95 75 Q88 94 70 95 Q51 92 45 74Z" fill="url(#coachSkin)"/><path d="M42 49 Q34 19 58 8 Q89 -1 103 26 Q109 39 99 54 L93 36 Q75 42 57 29 Q54 43 42 49Z" fill="#5a4438"/><path d="M45 47 Q37 31 44 19 Q33 30 39 49Z M96 45 Q105 29 98 18 Q111 30 101 50Z" fill="#46372f"/><path d="M55 56 Q61 51 66 56 M76 56 Q83 51 88 56" fill="none" stroke="#573d34" stroke-width="2.6" stroke-linecap="round"/><circle cx="61" cy="61" r="2.6" fill="#283448"/><circle cx="82" cy="61" r="2.6" fill="#283448"/><path d="M70 63 L67 73 L73 74" fill="none" stroke="#bd8064" stroke-width="1.8" stroke-linecap="round"/><path d="M61 81 Q70 87 80 80" fill="none" stroke="#8e5148" stroke-width="2.3" stroke-linecap="round"/><path d="M48 43 Q56 34 66 41 M75 41 Q86 33 94 43" fill="none" stroke="#4b3932" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -153,7 +157,8 @@ function runBoardLesson(id,challenge,special=false){
    if(clickedPiece&&clickedPiece.color===challenge.game.turn()&&sq!==from){from=sq;draw();feedback.textContent="Zaznaczono inną figurę. Kropki pokazują jej legalne ruchy.";feedback.className="lesson-feedback";coachSay(coach,"Możesz zmienić wybraną figurę. Kropki pokazują jej dozwolone ruchy.");return}
    const legal=challenge.game.moves({square:from,verbose:true}),candidate=legal.find(m=>m.to===sq);
    if(candidate){
-    if(candidate.from===challenge.move.from&&candidate.to===challenge.move.to){
+    const achievesGoal=challenge.goal?challenge.goal(challenge.game,candidate):(candidate.from===challenge.move.from&&candidate.to===challenge.move.to);
+    if(achievesGoal){
      const played=challenge.game.move({from:candidate.from,to:candidate.to,promotion:"q"});finished=true;from=null;selected=null;
      const explain=special?"Skoczek z f3 bije pionka na e5. Dzięki temu zdobywa materiał, a jego ruch wykorzystuje taktyczne ustawienie figur.":challenge.why;
      coachSay(coach,"Poprawnie! Zobacz teraz, jaka zasada kryje się za tym ruchem.","success");
@@ -255,16 +260,35 @@ function drawGame(){
 function gameClick(sq){
  if(!gameStarted||chess.isGameOver()||chess.turn()!==playerColor)return;
  if(selected){
-  try{const m=chess.move({from:selected,to:sq,promotion:"q"});if(m){selected=null;drawGame();if(!chess.isGameOver()){clearTimeout(botTimer);botTimer=setTimeout(botMove,350)}return}}catch(e){}
+  const legal=chess.moves({square:selected,verbose:true});
+  const candidate=legal.find(m=>m.to===sq);
+  if(candidate){
+   try{
+    chess.move({from:selected,to:sq,promotion:"q"});
+    selected=null;drawGame();
+    if(!chess.isGameOver()){clearTimeout(botTimer);botTimer=setTimeout(botMove,350)}
+    return;
+   }catch(e){console.warn("Nie udało się wykonać ruchu:",e)}
+  }
  }
- const pc=chess.get(sq);selected=pc&&pc.color===playerColor?sq:null;drawGame();
+ const pc=chess.get(sq);
+ selected=pc&&pc.color===playerColor?sq:null;
+ drawGame();
 }
 function botMove(){
- if(!gameStarted||chess.isGameOver())return;
- let ms=chess.moves({verbose:true});if(!ms.length)return;
- let rating=bots[bot][1],rank=ms.slice().sort((a,b)=>((b.captured?5:0)+(b.san.includes("+")?2:0))-((a.captured?5:0)+(a.san.includes("+")?2:0)));
- let choice=rating<1000?rank[Math.floor(Math.random()*Math.max(1,Math.floor(rank.length*.65)))]:rating<2500?(Math.random()<.72?rank[0]:rank[Math.floor(Math.random()*Math.min(5,rank.length))]):rank[0];
- chess.move({from:choice.from,to:choice.to,promotion:"q"});drawGame();
+ if(!gameStarted||chess.isGameOver()||chess.turn()===playerColor)return;
+ const moves=chess.moves({verbose:true});
+ if(!moves.length){drawGame();return}
+ const evaluate=m=>((m.captured?10:0)+(m.san.includes("#")?1000:0)+(m.san.includes("+")?3:0)+(m.promotion?8:0));
+ const ranked=moves.slice().sort((a,b)=>evaluate(b)-evaluate(a));
+ const rating=bots[bot][1];
+ let choice;
+ if(rating<500)choice=ranked[Math.floor(Math.random()*ranked.length)];
+ else if(rating<1000)choice=ranked[Math.floor(Math.random()*Math.min(7,ranked.length))];
+ else if(rating<2500)choice=Math.random()<.75?ranked[0]:ranked[Math.floor(Math.random()*Math.min(4,ranked.length))];
+ else choice=ranked[0];
+ try{chess.move({from:choice.from,to:choice.to,promotion:"q"});}catch(error){console.error("Bot nie wykonał ruchu:",error);return}
+ drawGame();
 }
 $("#resetGameBtn").onclick=chooseGameColor;
 $("#undoBtn").onclick=()=>{
