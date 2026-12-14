@@ -19,13 +19,13 @@ function stats(){const set=(id,value)=>{const el=$("#"+id);if(el)el.textContent=
 function practice(){let d=new Date().toLocaleDateString("en-CA");if(p.lastDay!==d){let y=new Date();y.setDate(y.getDate()-1);p.streak=p.lastDay===y.toLocaleDateString("en-CA")?p.streak+1:1;p.lastDay=d;save()}}
 document.body.dataset.pieceStyle=p.pieceStyle||"classic";
 function renderProfileSettings(){
- $("[data-piece-style]").forEach(button=>button.classList.toggle("active",button.dataset.pieceStyle===(p.pieceStyle||"classic")));
- $("[data-trainer]").forEach(button=>button.classList.toggle("active",button.dataset.trainer===(p.coach||"Leon")));
+ $$("[data-piece-style]").forEach(button=>button.classList.toggle("active",button.dataset.pieceStyle===(p.pieceStyle||"classic")));
+ $$("[data-trainer]").forEach(button=>button.classList.toggle("active",button.dataset.trainer===(p.coach||"Leon")));
 }
-$("[data-piece-style]").forEach(button=>button.addEventListener("click",()=>{
+$$("[data-piece-style]").forEach(button=>button.addEventListener("click",()=>{
  p.pieceStyle=button.dataset.pieceStyle;document.body.dataset.pieceStyle=p.pieceStyle;save();renderProfileSettings();
 }));
-$("[data-trainer]").forEach(button=>button.addEventListener("click",()=>{
+$$("[data-trainer]").forEach(button=>button.addEventListener("click",()=>{
  p.coach=button.dataset.trainer;save();renderProfileSettings();
 }));
 renderProfileSettings();
