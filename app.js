@@ -1,7 +1,7 @@
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/dist/esm/chess.js";
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const saved=JSON.parse(localStorage.getItem("mamachess-progress")||"{}");
-const p={elo:saved.elo??400,streak:saved.streak??0,puzzles:saved.puzzles??0,lessons:saved.lessons??0,lastDay:saved.lastDay??"",done:Array.isArray(saved.done)?[...new Set(saved.done.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<60))]:[],specialBestMoveClaimed:saved.specialBestMoveClaimed??false,xp:saved.xp??0,wins:saved.wins??0,games:saved.games??0,draws:saved.draws??0,achievements:Array.isArray(saved.achievements)?saved.achievements:[]};
+const p={elo:saved.elo??400,streak:saved.streak??0,puzzles:saved.puzzles??0,lessons:saved.lessons??0,lastDay:saved.lastDay??"",done:Array.isArray(saved.done)?[...new Set(saved.done.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<64))]:[],coach:saved.coach??"Leon",pieceStyle:saved.pieceStyle??"classic",specialBestMoveClaimed:saved.specialBestMoveClaimed??false,xp:saved.xp??0,wins:saved.wins??0,games:saved.games??0,draws:saved.draws??0,achievements:Array.isArray(saved.achievements)?saved.achievements:[]};
 const achievementDefs=[
  {id:"first-lesson",icon:"📘",name:"Pierwszy krok",desc:"Ukończ pierwszą lekcję.",test:()=>p.lessons>=1},
  {id:"ten-lessons",icon:"🎓",name:"Pilna uczennica",desc:"Ukończ 10 lekcji.",test:()=>p.lessons>=10},
@@ -17,6 +17,7 @@ function checkAchievements(){achievementDefs.forEach(a=>{if(a.test()&&!p.achieve
 function save(){checkAchievements();localStorage.setItem("mamachess-progress",JSON.stringify(p));stats()}
 function stats(){const set=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value};set("profileElo",p.elo);set("profileStreak",p.streak+" dni");set("profileWins",p.wins);set("profileGames",p.games);set("profileLessons",p.lessons+" / 64");set("profilePuzzles",p.puzzles);set("profileXp",p.xp);const percent=Math.round(p.done.length/64*100);set("profileProgressText",percent+"% ukończone");const pb=$("#profileProgressBar");if(pb)pb.style.width=percent+"%";$("#eloValue").textContent=p.elo;$("#streakValue").textContent=p.streak+" dni";$("#sideStreak").textContent=p.streak+" dni";$("#puzzleValue").textContent=p.puzzles;$("#puzzleTotal").textContent=p.puzzles;$("#lessonValue").textContent=p.lessons;const ac=$("#achievementCount");if(ac)ac.textContent=p.achievements.length+" / "+achievementDefs.length;const meter=$("#achievementMeter");if(meter)meter.style.width=(p.achievements.length/achievementDefs.length*100)+"%";const grid=$("#achievementGrid");if(grid)grid.innerHTML=achievementDefs.map(a=>'<article class="achievement-card '+(p.achievements.includes(a.id)?"earned":"locked")+'"><div class="achievement-icon">'+a.icon+'</div><div><h3>'+a.name+'</h3><p>'+a.desc+'</p><small>'+(p.achievements.includes(a.id)?"ZDOBYTO":"JESZCZE NIEZDOBYTE")+'</small></div><span class="achievement-lock">'+(p.achievements.includes(a.id)?"✓":"🔒")+'</span></article>').join("")}
 function practice(){let d=new Date().toLocaleDateString("en-CA");if(p.lastDay!==d){let y=new Date();y.setDate(y.getDate()-1);p.streak=p.lastDay===y.toLocaleDateString("en-CA")?p.streak+1:1;p.lastDay=d;save()}}
+document.body.dataset.pieceStyle=p.pieceStyle||"classic";
 stats();$("#todayLabel").textContent=new Intl.DateTimeFormat("pl-PL",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 const views=["home","learn","puzzles","play","openings","tests","achievements","profile"];function show(v){views.forEach(x=>$("#view-"+x).classList.toggle("active",x===v));$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#crumb").textContent=({home:"Pulpit",learn:"Nauka",puzzles:"Zagadki",play:"Gra z botem",openings:"Otwarcia",tests:"Sprawdziany",achievements:"Osiągnięcia",profile:"Profil"})[v];if(v==="play")drawGame();if(v==="achievements")stats();window.scrollTo(0,0)}
 $$("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));$$("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
@@ -132,8 +133,14 @@ function lessonTask(id){
 }
 
 const coachSVG='<svg class="coach-avatar" viewBox="0 0 140 150" role="img" aria-label="Trener szachowy MamaChess"><defs><linearGradient id="coachCoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#334967"/><stop offset="1" stop-color="#172840"/></linearGradient><linearGradient id="coachSkin" x1="0" x2="1"><stop stop-color="#f2c9a7"/><stop offset="1" stop-color="#d99d79"/></linearGradient></defs><ellipse cx="70" cy="142" rx="48" ry="7" fill="#16263b" opacity=".12"/><path d="M22 137 Q25 92 48 88 L92 88 Q116 97 119 137Z" fill="url(#coachCoat)"/><path d="M51 89 L70 113 L88 89 L80 137 L61 137Z" fill="#f3f0e9"/><path d="M49 90 L70 111 L61 124 L42 97Z M91 90 L70 111 L80 124 L99 97Z" fill="#d2ad68"/><path d="M43 47 Q42 13 70 12 Q100 14 99 49 L95 75 Q88 94 70 95 Q51 92 45 74Z" fill="url(#coachSkin)"/><path d="M42 49 Q34 19 58 8 Q89 -1 103 26 Q109 39 99 54 L93 36 Q75 42 57 29 Q54 43 42 49Z" fill="#5a4438"/><path d="M45 47 Q37 31 44 19 Q33 30 39 49Z M96 45 Q105 29 98 18 Q111 30 101 50Z" fill="#46372f"/><path d="M55 56 Q61 51 66 56 M76 56 Q83 51 88 56" fill="none" stroke="#573d34" stroke-width="2.6" stroke-linecap="round"/><circle cx="61" cy="61" r="2.6" fill="#283448"/><circle cx="82" cy="61" r="2.6" fill="#283448"/><path d="M70 63 L67 73 L73 74" fill="none" stroke="#bd8064" stroke-width="1.8" stroke-linecap="round"/><path d="M61 81 Q70 87 80 80" fill="none" stroke="#8e5148" stroke-width="2.3" stroke-linecap="round"/><path d="M48 43 Q56 34 66 41 M75 41 Q86 33 94 43" fill="none" stroke="#4b3932" stroke-width="3" stroke-linecap="round"/></svg>';
+const trainerNames={Leon:"Leon",Magnus:"Magnus",Pawn:"Pawn"};
+function trainerAvatar(){
+ if(p.coach==="Pawn")return '<div class="coach-pawn-avatar" role="img" aria-label="Pionek Pawn">♟</div>';
+ if(p.coach==="Magnus")return '<div class="coach-magnus-avatar" role="img" aria-label="Trener Magnus">♞</div>';
+ return coachSVG;
+}
 function coachSay(box,message,tone=""){
- box.innerHTML=coachSVG+'<div class="coach-speech '+tone+'"><b>Trener Leon</b><span>'+message+'</span></div>';
+ box.innerHTML=trainerAvatar()+'<div class="coach-speech '+tone+'"><b>Trener '+(trainerNames[p.coach]||"Leon")+'</b><span>'+message+'</span></div>';
 }
 function finishLesson(id,overlay,scoreText,special=false){
  const first=!special&&!p.done.includes(id);
@@ -155,7 +162,23 @@ function runBoardLesson(id,challenge,special=false){
  const sideName=challenge.game.turn()==="w"?"białą":"czarną";
  coachSay(coach,"Cześć! Jestem Leon. Wybierz "+sideName+" figurę na planszy. Pokażę Ci jej legalne ruchy.");
  const close=()=>{selected=null;overlay.remove()};overlay.querySelector(".modal-close").onclick=close;
- function draw(wrong=null){const legal=from?challenge.game.moves({square:from,verbose:true}):[];board.innerHTML=boardHTML(challenge.game,wrong,legal,false,from);board.querySelectorAll("[data-sq]").forEach(cell=>cell.onclick=()=>click(cell.dataset.sq))}
+ function hintSquares(){
+  if(!challenge.goal)return [challenge.move.from];
+  const hints=[];
+  for(let rank=0;rank<8;rank++)for(let file=0;file<8;file++){
+   const sq=String.fromCharCode(97+file)+(rank+1),piece=challenge.game.get(sq);
+   if(!piece||piece.color!==challenge.game.turn())continue;
+   const moves=challenge.game.moves({square:sq,verbose:true});
+   if(moves.some(move=>{try{return challenge.goal(challenge.game,move)}catch(e){return false}}))hints.push(sq);
+  }
+  return hints.length?hints:[challenge.move.from];
+ }
+ function draw(wrong=null,showHints=false){
+  const legal=from?challenge.game.moves({square:from,verbose:true}):[];
+  board.innerHTML=boardHTML(challenge.game,wrong,legal,false,from);
+  if(showHints)hintSquares().forEach(sq=>board.querySelector('[data-sq="'+sq+'"]')?.classList.add("hint-piece"));
+  board.querySelectorAll("[data-sq]").forEach(cell=>cell.onclick=()=>click(cell.dataset.sq));
+ }
  function explainWrong(sq,attempt){
   const piece=challenge.game.get(attempt);
   if(!piece)return "To pole jest puste. Wybierz figurę, która stoi na planszy.";
@@ -189,13 +212,13 @@ function runBoardLesson(id,challenge,special=false){
      return;
     }
     const san=candidate.san,fromSq=candidate.from;
-    from=null;draw(sq);feedback.textContent="✕ Zły ruch: "+san;feedback.className="lesson-feedback bad";
-    coachSay(coach,"Ten ruch jest legalny, ale nie wykonuje zadania. "+challenge.why+" Spróbuj ponownie.","error");
+    from=null;draw(sq,true);feedback.textContent="Jeszcze nie. Niebieskie pole pokazuje figurę, którą warto teraz ruszyć.";feedback.className="lesson-feedback bad";
+    coachSay(coach,"Spróbuj jeszcze raz. Podświetliłem na niebiesko figurę, która może wykonać ruch potrzebny do rozwiązania zadania.","error");
     return;
    }
    if(sq===from){from=null;draw();coachSay(coach,"Odznaczyłem figurę. Wybierz dowolną własną figurę.");return}
-   const attempted=from;from=null;draw(sq);feedback.textContent="✕ Zły ruch";feedback.className="lesson-feedback bad";
-   coachSay(coach,explainWrong(sq,attempted),"error");return;
+   const attempted=from;from=null;draw(sq,true);feedback.textContent="To pole nie pasuje do zasad. Niebieskie pole podpowiada, którą figurę wybrać.";feedback.className="lesson-feedback bad";
+   coachSay(coach,explainWrong(sq,attempted)+" Podświetlona na niebiesko figura ma ruch, którego szukamy.","error");return;
   }
   const pc=challenge.game.get(sq);
   if(pc&&pc.color===challenge.game.turn()){
@@ -220,7 +243,7 @@ function bestMoveLesson(){
 }
 const bots=[["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"]];
 let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameRecorded=false,botTimer=null,gameStarted=false;
-function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$("[data-bot]").forEach(b=>b.onclick=()=>{bot=+b.dataset.bot;botList();if(gameStarted)drawGame()})}botList();
+function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button type="button" class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$("[data-bot]").forEach(b=>b.addEventListener("click",()=>{bot=+b.dataset.bot;botList();if(gameStarted)drawGame()}))}botList();
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSquare=null,showMateMarks=false){
  const a=g.board();let h="",mateWinner=null,mateLoser=null,kingSquares={w:null,b:null};
@@ -253,16 +276,26 @@ function recordGameIfFinished(){
  save();
 }
 function startGame(color){
- clearTimeout(botTimer);playerColor=color;flipped=color==="b";chess=new Chess();selected=null;gameRecorded=false;gameStarted=true;
- $("#colorPicker").hidden=true;$("#playLayout").hidden=false;drawGame();
- if(chess.turn()!==playerColor)botTimer=setTimeout(botMove,450);
+ clearTimeout(botTimer);
+ playerColor=color;flipped=color==="b";chess=new Chess();selected=null;gameRecorded=false;gameStarted=true;
+ const picker=$("#colorPicker"),layout=$("#playLayout");
+ if(picker)picker.hidden=true;
+ if(layout)layout.hidden=false;
+ try{
+  drawGame();
+  if(chess.turn()!==playerColor)botTimer=setTimeout(()=>{if(gameStarted&&!chess.isGameOver()&&chess.turn()!==playerColor)botMove()},500);
+ }catch(error){
+  console.error("Nie udało się rozpocząć partii:",error);
+  const status=$("#gameStatus");if(status)status.textContent="Nie udało się uruchomić planszy. Odśwież stronę i spróbuj ponownie.";
+ }
 }
 function chooseGameColor(){
  clearTimeout(botTimer);gameStarted=false;selected=null;$("#playLayout").hidden=true;$("#colorPicker").hidden=false;
 }
-$("#playWhiteBtn").onclick=()=>startGame("w");
-$("#playBlackBtn").onclick=()=>startGame("b");
+$("#playWhiteBtn").addEventListener("click",event=>{event.preventDefault();startGame("w")});
+$("#playBlackBtn").addEventListener("click",event=>{event.preventDefault();startGame("b")});
 function drawGame(){
+ if(!$("#gameBoard"))return;
  let b=bots[bot];$("#opponentName").textContent=b[0];$("#opponentRating").textContent=b[1]+" ELO · "+b[2];$("#botAvatar").textContent=b[3];
  let legal=selected?chess.moves({square:selected,verbose:true}):[];
  $("#gameBoard").innerHTML=boardHTML(chess,null,legal,flipped,selected,true);
