@@ -18,6 +18,17 @@ function save(){checkAchievements();localStorage.setItem("mamachess-progress",JS
 function stats(){const set=(id,value)=>{const el=$("#"+id);if(el)el.textContent=value};set("profileElo",p.elo);set("profileStreak",p.streak+" dni");set("profileWins",p.wins);set("profileGames",p.games);set("profileLessons",p.lessons+" / 64");set("profilePuzzles",p.puzzles);set("profileXp",p.xp);const percent=Math.round(p.done.length/64*100);set("profileProgressText",percent+"% ukończone");const pb=$("#profileProgressBar");if(pb)pb.style.width=percent+"%";$("#eloValue").textContent=p.elo;$("#streakValue").textContent=p.streak+" dni";$("#sideStreak").textContent=p.streak+" dni";$("#puzzleValue").textContent=p.puzzles;$("#puzzleTotal").textContent=p.puzzles;$("#lessonValue").textContent=p.lessons;const ac=$("#achievementCount");if(ac)ac.textContent=p.achievements.length+" / "+achievementDefs.length;const meter=$("#achievementMeter");if(meter)meter.style.width=(p.achievements.length/achievementDefs.length*100)+"%";const grid=$("#achievementGrid");if(grid)grid.innerHTML=achievementDefs.map(a=>'<article class="achievement-card '+(p.achievements.includes(a.id)?"earned":"locked")+'"><div class="achievement-icon">'+a.icon+'</div><div><h3>'+a.name+'</h3><p>'+a.desc+'</p><small>'+(p.achievements.includes(a.id)?"ZDOBYTO":"JESZCZE NIEZDOBYTE")+'</small></div><span class="achievement-lock">'+(p.achievements.includes(a.id)?"✓":"🔒")+'</span></article>').join("")}
 function practice(){let d=new Date().toLocaleDateString("en-CA");if(p.lastDay!==d){let y=new Date();y.setDate(y.getDate()-1);p.streak=p.lastDay===y.toLocaleDateString("en-CA")?p.streak+1:1;p.lastDay=d;save()}}
 document.body.dataset.pieceStyle=p.pieceStyle||"classic";
+function renderProfileSettings(){
+ $("[data-piece-style]").forEach(button=>button.classList.toggle("active",button.dataset.pieceStyle===(p.pieceStyle||"classic")));
+ $("[data-trainer]").forEach(button=>button.classList.toggle("active",button.dataset.trainer===(p.coach||"Leon")));
+}
+$("[data-piece-style]").forEach(button=>button.addEventListener("click",()=>{
+ p.pieceStyle=button.dataset.pieceStyle;document.body.dataset.pieceStyle=p.pieceStyle;save();renderProfileSettings();
+}));
+$("[data-trainer]").forEach(button=>button.addEventListener("click",()=>{
+ p.coach=button.dataset.trainer;save();renderProfileSettings();
+}));
+renderProfileSettings();
 stats();$("#todayLabel").textContent=new Intl.DateTimeFormat("pl-PL",{weekday:"long",day:"numeric",month:"long"}).format(new Date());
 const views=["home","learn","puzzles","play","openings","tests","achievements","profile"];function show(v){views.forEach(x=>$("#view-"+x).classList.toggle("active",x===v));$(".nav-item").forEach(b=>b.classList.toggle("active",b.dataset.view===v));$("#crumb").textContent=({home:"Pulpit",learn:"Nauka",puzzles:"Zagadki",play:"Gra z botem",openings:"Otwarcia",tests:"Sprawdziany",achievements:"Osiągnięcia",profile:"Profil"})[v];if(v==="play")drawGame();if(v==="achievements")stats();window.scrollTo(0,0)}
 $$("[data-view]").forEach(b=>b.onclick=()=>show(b.dataset.view));$$("[data-go]").forEach(b=>b.onclick=()=>show(b.dataset.go));
