@@ -174,3 +174,30 @@ body{background:#f4f6f9}
 .mate-loser-king{color:#d93636!important;opacity:.72;transform:rotate(38deg) scale(.72)!important;transform-origin:center}
 .mate-loser-mark{position:absolute;z-index:7;right:1px;bottom:0;font:700 17px "DejaVu Sans",serif;color:#d93636;transform:rotate(38deg);opacity:.95;pointer-events:none}
 @media(max-width:760px){.color-choice-grid{grid-template-columns:1fr}.color-choice{padding:15px}.color-king{width:48px;height:48px;flex-basis:48px;font-size:42px}.lesson-teaching{padding:15px}}
+
+/* Profile personalization: chess piece themes and selectable tutors. */
+.profile-settings{margin-top:15px;padding:22px}
+.profile-settings h2{font:700 21px "Playfair Display";margin:7px 0}
+.profile-settings>p{font-size:12px;margin:0 0 16px}
+.piece-style-grid,.trainer-choice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.piece-style-choice,.trainer-choice{border:2px solid #e8ebf1;border-radius:13px;background:#fff;padding:14px;text-align:left;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:5px}
+.piece-style-choice.active,.trainer-choice.active{border-color:#c49b4c;background:#fffcf5;box-shadow:0 4px 14px #c49b4c18}
+.piece-style-preview{height:74px;border-radius:10px;display:grid;place-items:center;font:48px "DejaVu Sans",serif;letter-spacing:8px;margin-bottom:7px}
+.classic-preview{background:#e8e4d9;color:#293449;text-shadow:1px 1px #fff}
+.gold-preview{background:linear-gradient(145deg,#49391b,#c89a37);color:#ffe49a;text-shadow:0 2px 3px #241800}
+.neo-preview{background:linear-gradient(145deg,#102b49,#176f80);color:#9df6ff;text-shadow:0 0 9px #35d7ed}
+.piece-style-choice b,.trainer-choice b{font-size:13px}
+.piece-style-choice small,.trainer-choice small{font-size:10px;color:var(--muted)}
+.trainer-choice{flex-direction:row;align-items:center;gap:11px}
+.trainer-choice-avatar{width:43px;height:43px;flex:0 0 43px;border-radius:12px;background:#f0f3f7;display:grid;place-items:center;font:30px "DejaVu Sans",serif}
+.trainer-choice>span:last-child{display:grid;gap:4px}
+.coach-pawn-avatar,.coach-magnus-avatar{width:78px;height:88px;flex:0 0 78px;border-radius:15px;display:grid;place-items:center;font:65px "DejaVu Sans",serif}
+.coach-pawn-avatar{background:linear-gradient(145deg,#f8f1df,#e8d5a9);color:#8e7139;text-shadow:0 2px 2px #fff}
+.coach-magnus-avatar{background:linear-gradient(145deg,#243d61,#14243d);color:#e5c779;text-shadow:0 3px 4px #0007}
+body[data-piece-style="gold"] .piece-glyph{color:#d8a52f!important;-webkit-text-stroke:1px #6b4b12!important;text-shadow:0 2px 3px #382607aa,0 0 5px #ffe6a1!important}
+body[data-piece-style="gold"] .piece-glyph.piece-white{color:#ffe6a1!important;-webkit-text-stroke:1px #805c18!important}
+body[data-piece-style="neo"] .piece-glyph{color:#51d7e8!important;-webkit-text-stroke:1px #07546a!important;text-shadow:0 0 5px #30d9f0,0 2px 3px #062d48!important}
+body[data-piece-style="neo"] .piece-glyph.piece-white{color:#e7fbff!important;-webkit-text-stroke:1px #168ca3!important;text-shadow:0 0 7px #65eaff,0 2px 3px #123!important}
+.square.hint-piece{z-index:5;box-shadow:inset 0 0 0 5px #2589f4!important;background-image:linear-gradient(#268cf333,#268cf333)!important}
+.square.hint-piece:after{content:"";position:absolute;inset:5px;border:2px solid #2589f4;border-radius:5px;pointer-events:none}
+@media(max-width:760px){.piece-style-grid,.trainer-choice-grid{grid-template-columns:1fr}.piece-style-choice{display:grid;grid-template-columns:75px 1fr;align-items:center}.piece-style-preview{grid-row:span 2;height:60px;font-size:38px;margin:0}}
