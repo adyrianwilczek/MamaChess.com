@@ -369,22 +369,41 @@ function drawGame(){
  $("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?(chess.turn()!==playerColor?"Mat! Wygrywasz partię.":"Mat. Tym razem wygrywa bot."):"Partia zakończona remisem."):chess.turn()===playerColor?("Twoja kolej, grasz "+(playerColor==="w"?"białymi":"czarnymi")+"."):"Ruch "+(playerColor==="w"?"czarnych":"białych")+"...";
  recordGameIfFinished();
 }
+function finishPlayerMove(from,to,promotion="q"){
+ try{
+  chess.move({from,to,promotion});
+  selected=null;drawGame();
+  if(!chess.isGameOver()){
+   clearTimeout(botTimer);
+   botTimer=setTimeout(()=>{if(gameStarted&&!chess.isGameOver()&&chess.turn()!==playerColor)botMove()},400);
+  }
+ }catch(e){console.warn("Nie udało się wykonać ruchu:",e)}
+}
+function showPromotionMenu(from,to){
+ let menu=$("#promotionMenu");
+ if(!menu){
+  menu=document.createElement("div");menu.id="promotionMenu";menu.className="promotion-overlay";
+  menu.innerHTML='<section class="promotion-dialog" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><h2 id="promotionTitle">Wybierz figurę</h2><p>Pionek dotarł do ostatniego rzędu. Na co ma awansować?</p><div class="promotion-options"><button type="button" data-promotion="q"><span>♛</span><small>Hetman</small></button><button type="button" data-promotion="r"><span>♜</span><small>Wieża</small></button><button type="button" data-promotion="b"><span>♝</span><small>Goniec</small></button><button type="button" data-promotion="n"><span>♞</span><small>Skoczek</small></button></div></section>';
+  document.body.append(menu);
+  const style=document.createElement("style");
+  style.textContent=".promotion-overlay{position:fixed;inset:0;z-index:30;background:#101b33b8;display:grid;place-items:center;padding:18px}.promotion-dialog{width:min(440px,100%);background:var(--panel,#fff);color:var(--text,#18243a);border-radius:18px;padding:26px;box-shadow:0 24px 80px #0005;text-align:center}.promotion-dialog h2{margin:0 0 8px;font:700 25px 'Playfair Display',serif}.promotion-dialog p{margin:0 0 20px;color:var(--muted,#68758a);font-size:13px;line-height:1.6}.promotion-options{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.promotion-options button{border:1px solid var(--line,#e3e7ee);border-radius:12px;background:var(--surface,#f7f8fb);padding:12px 5px;cursor:pointer;color:inherit}.promotion-options button:hover,.promotion-options button:focus-visible{border-color:#5c83e8;background:#edf2ff;outline:2px solid #5c83e855}.promotion-options span{display:block;font-size:39px;line-height:1.2}.promotion-options small{display:block;margin-top:6px;font-size:11px;font-weight:700}";
+  document.head.append(style);
+ }
+ menu.querySelectorAll("[data-promotion]").forEach(button=>button.onclick=()=>{
+  const choice=button.dataset.promotion;menu.remove();finishPlayerMove(from,to,choice);
+ });
+ menu.hidden=false;
+ menu.querySelector("button")?.focus();
+}
 function gameClick(sq){
- if(!gameStarted||chess.isGameOver()||chess.turn()!==playerColor)return;
+ if(!gameStarted||chess.isGameOver()||chess.turn()!==playerColor||$("#promotionMenu"))return;
  if(selected===sq){selected=null;drawGame();return}
  if(selected){
   const legal=chess.moves({square:selected,verbose:true});
   const candidate=legal.find(m=>m.to===sq);
   if(candidate){
-   try{
-    chess.move({from:selected,to:sq,promotion:"q"});
-    selected=null;drawGame();
-    if(!chess.isGameOver()){
-     clearTimeout(botTimer);
-     botTimer=setTimeout(()=>{if(gameStarted&&!chess.isGameOver()&&chess.turn()!==playerColor)botMove()},400);
-    }
-    return;
-   }catch(e){console.warn("Nie udało się wykonać ruchu:",e)}
+   if(candidate.promotion){showPromotionMenu(selected,sq);return}
+   finishPlayerMove(selected,sq);return;
   }
  }
  const pc=chess.get(sq);
