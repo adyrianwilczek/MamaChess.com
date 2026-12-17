@@ -201,3 +201,18 @@ body[data-piece-style="neo"] .piece-glyph.piece-white{color:#e7fbff!important;-w
 .square.hint-piece{z-index:5;box-shadow:inset 0 0 0 5px #2589f4!important;background-image:linear-gradient(#268cf333,#268cf333)!important}
 .square.hint-piece:after{content:"";position:absolute;inset:5px;border:2px solid #2589f4;border-radius:5px;pointer-events:none}
 @media(max-width:760px){.piece-style-grid,.trainer-choice-grid{grid-template-columns:1fr}.piece-style-choice{display:grid;grid-template-columns:75px 1fr;align-items:center}.piece-style-preview{grid-row:span 2;height:60px;font-size:38px;margin:0}}
+
+/* Ekran logowania do kont MamaChess */
+.account-gate{position:fixed;inset:0;z-index:1000;background:linear-gradient(145deg,#101b33,#253b5d);display:grid;place-items:center;padding:20px}
+.account-gate[hidden]{display:none}
+.account-login-card{width:min(100%,420px);background:#fff;border-radius:18px;padding:34px;box-shadow:0 24px 80px #0005;display:grid;gap:12px}
+.account-brand{font:800 22px 'DM Sans';color:#b88c3e;margin-bottom:12px}
+.account-brand span{color:#172640}
+.account-login-card .eyebrow{color:#a88a51}
+.account-login-card h1{font:700 29px 'Playfair Display';margin:0;color:#1d2940}
+.account-login-card p,.account-login-card small{color:#8490a3;line-height:1.6}
+.account-login-card label{font-size:11px;font-weight:700;color:#526078;margin-top:5px}
+.account-login-card select,.account-login-card input{width:100%;padding:13px;border:1px solid #dfe4ec;border-radius:8px;background:#fff;color:#1d2940;font:500 14px 'DM Sans'}
+.account-login-card .primary-button{padding:14px;font-size:13px;margin-top:4px}
+.login-error{min-height:18px;color:#bd5949;font-size:12px}
+.account-login-card small{text-align:center;font-size:10px}
