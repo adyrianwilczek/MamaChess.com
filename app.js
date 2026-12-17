@@ -137,6 +137,14 @@ function lessonTask(id){
   ()=>T("g6","g7","Król przeciwnika ma mało pól. Czy potrafisz zakończyć partię jednym ruchem?","Mat oznacza, że król jest szachowany i nie ma żadnego legalnego sposobu obrony. Sprawdź nie tylko atak na króla, ale też wszystkie pola ucieczki.",[["g6","w",Q]],"w","-","-","f6","h8"),
   ()=>T("a7","a8","Pion dotarł prawie do końca planszy. Czeka go ważna przemiana.","Gdy pionek dojdzie do ostatniego rzędu, musi awansować na hetmana, wieżę, gońca albo skoczka. Nie musi wybierać figury wcześniej zbitej.",[["a7","w",P]],"w","-","-","h1","h8",true),
   ()=>T("c6","e8","Twój król jest szachowany. Zobacz, czy możesz usunąć atakującą figurę.","Gdy jesteś pod szachem, musisz go zlikwidować: odejść królem, zasłonić linię ataku albo zbić atakującą figurę. W tej pozycji goniec może zbić wieżę dającą szacha.",[["c6","w",B],["e8","b",R]],"w","-","-","e1","a8")  ,
+  ()=>M("Rozwijaj figury i przygotuj roszadę","W debiucie warto zająć centrum, wyprowadzić skoczki i gońce, a następnie schować króla. Zobacz, jak ruchy współpracują ze sobą.",[["w","e2","e4"],["b","e7","e5"],["w","g1","f3"],["b","b8","c6"],["w","f1","b5"],["b","a7","a6"],["w","b5","a4"],["b","g8","f6"],["w","e1","g1"]]),
+  ()=>M("Poznaj mata szewskiego","Najpierw wyprowadź pionka i gońca, potem hetmana. Szukaj pola f7, które na początku partii jest słabo bronione.",[["w","e2","e4"],["b","e7","e5"],["w","f1","c4"],["b","b8","c6"],["w","d1","h5"],["b","g8","f6"],["w","h5","f7","q"]]),
+  ()=>M("Przeprowadź pionka do promocji","Pionek potrzebuje kilku bezpiecznych kroków. Po każdym ruchu przeciwnika sprawdź, czy droga do końca planszy jest wolna.",[["w","a5","a6"],["b","h8","g8"],["w","a6","a7"],["b","g8","f8"],["w","a7","a8","q"]],"7k/8/8/P7/8/8/8/7K w - - 0 1"),
+  ()=>M("Wyprowadź figury i zrób roszadę","Roszada jest łatwiejsza, gdy wcześniej wyprowadzisz skoczka i gońca. Nie ruszaj królem ani wieżą, którą chcesz roszować.",[["w","e2","e4"],["b","e7","e5"],["w","g1","f3"],["b","b8","c6"],["w","f1","c4"],["b","g8","f6"],["w","e1","g1"]]),
+  ()=>M("Wygraj centrum i rozwiń skoczka","Pionki w centrum dają przestrzeń. Rozwijaj figury tak, by wspierały centrum i nie blokowały sobie dróg.",[["w","d2","d4"],["b","d7","d5"],["w","c2","c4"],["b","e7","e6"],["w","b1","c3"]]),
+  ()=>M("Odeprzyj atak na pionka","Gdy przeciwnik atakuje, nie musisz od razu wymieniać figur. Rozwijaj własne figury i sprawdzaj, czy atakowana figura jest bezpieczna.",[["w","e2","e4"],["b","d7","d5"],["w","e4","d5"],["b","d8","d5"],["w","b1","c3"]]),
+  ()=>M("Znajdź bezpieczne pole dla króla","Król nie może wejść pod atak. Czasem najlepszą obroną jest spokojne odejście na bezpieczne pole.",[["w","e1","f1"],["b","h8","g8"],["w","f1","e2"]],"4r2k/8/8/8/8/8/8/4K3 w - - 0 1"),
+  ()=>T("a2","a4","Pionki mogą zdobywać przestrzeń na skrzydle. Sprawdź, czy droga przed pionkiem jest wolna.","Pionek przesuwa się do przodu, a z pola początkowego może wykonać ruch o dwa pola.",[["a2","w",P]]),
   ()=>M("Rozwijaj figury bez pośpiechu","Wykonaj kilka naturalnych ruchów rozwoju i zobacz, jak figury wspierają centrum.",fromSAN(["e4","e5","Nf3","Nc6","Bc4","Bc5","d3","d6"])),
   ()=>M("Wymień się w centrum","Zajmij centrum i przeprowadź wymianę pionków, zwracając uwagę na otwierające się linie.",fromSAN(["d4","d5","c4","e6","cxd5","exd5"])),
   ()=>M("Zagraj o otwartą linię","Rozwiń figury, a następnie przygotuj otwartą kolumnę dla wieży.",fromSAN(["e4","e5","Nf3","Nc6","Bb5","a6","Ba4","Nf6"])),
@@ -145,15 +153,6 @@ function lessonTask(id){
   ()=>M("Zagraj aktywnie gońcem","Otwórz przekątną, wyprowadź gońca i wesprzyj go ruchem pionka.",fromSAN(["e4","e5","Nf3","Nc6","Bc4","Bc5","d3","d6"])),
   ()=>M("Przygotuj atak w centrum","Zajmij centrum i rozwiń figury, zanim rozpoczniesz dalsze działania.",fromSAN(["d4","d5","c4","e6","Nc3","Nf6","Nf3","Be7"])),
   ()=>M("Zakończ debiut spokojnie","Dokończ rozwój i zabezpiecz króla. Nie wyprowadzaj hetmana bez potrzeby.",fromSAN(["e4","e5","Nf3","Nc6","Bc4","Bc5","O-O","Nf6"]))
-
-  ()=>M("Rozwijaj figury i przygotuj roszadę","W debiucie warto zająć centrum, wyprowadzić skoczki i gońce, a następnie schować króla. Zobacz, jak ruchy współpracują ze sobą.",[["w","e2","e4"],["b","e7","e5"],["w","g1","f3"],["b","b8","c6"],["w","f1","b5"],["b","a7","a6"],["w","b5","a4"],["b","g8","f6"],["w","e1","g1"]]),
-  ()=>M("Poznaj mata szewskiego","Najpierw wyprowadź pionka i gońca, potem hetmana. Szukaj pola f7, które na początku partii jest słabo bronione.",[["w","e2","e4"],["b","e7","e5"],["w","f1","c4"],["b","b8","c6"],["w","d1","h5"],["b","g8","f6"],["w","h5","f7","q"]]),
-  ()=>M("Przeprowadź pionka do promocji","Pionek potrzebuje kilku bezpiecznych kroków. Po każdym ruchu przeciwnika sprawdź, czy droga do końca planszy jest wolna.",[["w","a5","a6"],["b","h8","g8"],["w","a6","a7"],["b","g8","f8"],["w","a7","a8","q"]],"7k/8/8/P7/8/8/8/7K w - - 0 1"),
-  ()=>M("Wyprowadź figury i zrób roszadę","Roszada jest łatwiejsza, gdy wcześniej wyprowadzisz skoczka i gońca. Nie ruszaj królem ani wieżą, którą chcesz roszować.",[["w","e2","e4"],["b","e7","e5"],["w","g1","f3"],["b","b8","c6"],["w","f1","c4"],["b","g8","f6"],["w","e1","g1"]]),
-  ()=>M("Wygraj centrum i rozwiń skoczka","Pionki w centrum dają przestrzeń. Rozwijaj figury tak, by wspierały centrum i nie blokowały sobie dróg.",[["w","d2","d4"],["b","d7","d5"],["w","c2","c4"],["b","e7","e6"],["w","b1","c3"]]),
-  ()=>M("Odeprzyj atak na pionka","Gdy przeciwnik atakuje, nie musisz od razu wymieniać figur. Rozwijaj własne figury i sprawdzaj, czy atakowana figura jest bezpieczna.",[["w","e2","e4"],["b","d7","d5"],["w","e4","d5"],["b","d8","d5"],["w","b1","c3"]]),
-  ()=>M("Znajdź bezpieczne pole dla króla","Król nie może wejść pod atak. Czasem najlepszą obroną jest spokojne odejście na bezpieczne pole.",[["w","e1","f1"],["b","h8","g8"],["w","f1","e2"]],"4r2k/8/8/8/8/8/8/4K3 w - - 0 1"),
-  ()=>T("a2","a4","Pionki mogą zdobywać przestrzeń na skrzydle. Sprawdź, czy droga przed pionkiem jest wolna.","Pionek przesuwa się do przodu, a z pola początkowego może wykonać ruch o dwa pola.",[["a2","w",P]])
 
  ];
  // Pierwsze lekcje prowadzą od prostych ruchów do krótkich, zrozumiałych planów.
@@ -184,7 +183,7 @@ function lessonTask(id){
   ["c4","e5","Nc3","Nf6","g3","d5","cxd5","Nxd5","Bg2","Nb6"]
  ];
  const fromSAN=line=>{const game=new Chess(),steps=[];for(const san of line){const move=game.move(san);if(!move)throw new Error("Nielegalny ruch w sekwencji kursu: "+san);steps.push([move.color,move.from,move.to,move.promotion]);}return steps;};
- for(let i=10;i<54;i++){const line=practiceLines[(i-10)%practiceLines.length];guided[i]=()=>M("Przećwicz: "+lessons[i].title,lessons[i].explain+" Wykonaj cały plan, obserwując odpowiedzi przeciwnika. Po każdym ruchu sprawdź, co zmieniło się na planszy.",fromSAN(line));}
+ for(let i=10;i<55;i++){const line=practiceLines[(i-10)%practiceLines.length];guided[i]=()=>M("Przećwicz: "+lessons[i].title,lessons[i].explain+" Wykonaj cały plan, obserwując odpowiedzi przeciwnika. Po każdym ruchu sprawdź, co zmieniło się na planszy.",fromSAN(line));}
  if(guided[id])tasks[id]=guided[id];
  if(!tasks[id])throw new Error("Brak zadania dla lekcji "+(id+1));
  const challenge=tasks[id]();
