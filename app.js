@@ -415,8 +415,9 @@ function createAnalysisWorker(){
  // Worker tworzony z Blob ma origin strony, a silnik jest dołączany
  // wewnątrz niego przez importScripts. To omija blokadę konstruktora
  // Worker dla skryptów wskazujących bezpośrednio na obcą domenę.
+ const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
  const bootstrap=`
-  const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/";
+  const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
   self.Module={locateFile:function(path){return ENGINE_BASE+path;}};
   importScripts(ENGINE_BASE+"stockfish-19-lite-single.js");
  `;
@@ -428,9 +429,11 @@ function createAnalysisWorker(){
 }
 function waitEngineMessage(worker,match,timeout=30000){
  return new Promise((resolve,reject)=>{
-  const timer=setTimeout(()=>{worker.removeEventListener("message",handler);reject(new Error("Silnik szachowy nie odpowiedział na czas."));},timeout);
-  const handler=event=>{const line=String(event.data||"");if(match(line)){clearTimeout(timer);worker.removeEventListener("message",handler);resolve(line);}};
-  worker.addEventListener("message",handler);
+  const cleanup=()=>{clearTimeout(timer);worker.removeEventListener("message",handler);worker.removeEventListener("error",onError);};
+  const timer=setTimeout(()=>{cleanup();reject(new Error("Przekroczono czas oczekiwania na Stockfisha. Sprawdź połączenie z CDN i plik WASM."));},timeout);
+  const handler=event=>{const line=String(event.data||"");if(match(line)){cleanup();resolve(line);}};
+  const onError=event=>{cleanup();reject(new Error("Błąd Workera Stockfish: "+(event.message||"nie udało się załadować silnika")));};
+  worker.addEventListener("message",handler);worker.addEventListener("error",onError);
  });
 }
 async function engineAnalyzeFen(worker,fen,depth=9){
@@ -467,10 +470,13 @@ async function analyzeFinishedGame(){
  document.body.append(overlay);overlay.querySelector(".modal-close").onclick=()=>overlay.remove();
  const progress=overlay.querySelector(".analysis-progress"),results=overlay.querySelector(".analysis-results");
  try{
+  progress.textContent="Ładuję Stockfish (około 2 MB)…";
   const worker=createAnalysisWorker();analysisWorker=worker;
-  worker.postMessage("uci");await waitEngineMessage(worker,line=>line==="uciok",45000);
-  worker.postMessage("setoption name Threads value 1");worker.postMessage("setoption name Hash value 32");
-  worker.postMessage("isready");await waitEngineMessage(worker,line=>line==="readyok",45000);
+  const uciReady=waitEngineMessage(worker,line=>line==="uciok",45000);
+  worker.postMessage("uci");await uciReady;
+  worker.postMessage("setoption name Hash value 32");
+  const engineReady=waitEngineMessage(worker,line=>line==="readyok",45000);
+  worker.postMessage("isready");await engineReady;
   const moves=chess.history({verbose:true}),replay=new Chess();
   for(let i=0;i<moves.length;i++){
    const played=moves[i],beforeFen=replay.fen();
