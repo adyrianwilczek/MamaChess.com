@@ -410,30 +410,50 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
 }
 
 let analysisWorker=null,analysisBusy=false;
-const STOCKFISH_CDN="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/";
+const STOCKFISH_CDN="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
 function createAnalysisWorker(){
- // Worker tworzony z Blob ma origin strony, a silnik jest dołączany
- // wewnątrz niego przez importScripts. To omija blokadę konstruktora
- // Worker dla skryptów wskazujących bezpośrednio na obcą domenę.
- const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
  const bootstrap=`
   const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
-  self.Module={locateFile:function(path){return ENGINE_BASE+path;}};
-  importScripts(ENGINE_BASE+"stockfish-19-lite-single.js");
+  self.Module={
+   locateFile:function(path){return ENGINE_BASE+path;},
+   onAbort:function(reason){self.postMessage("ENGINE_ERROR: "+reason);}
+  };
+  self.onerror=function(message){self.postMessage("ENGINE_ERROR: "+message);return true;};
+  try{
+   self.postMessage("ENGINE_STATUS: Pobieram silnik Stockfish…");
+   importScripts(ENGINE_BASE+"stockfish-19-lite-single.js");
+   self.postMessage("ENGINE_STATUS: Silnik JS załadowany, inicjuję WASM…");
+  }catch(error){
+   self.postMessage("ENGINE_ERROR: "+(error&&error.message?error.message:String(error)));
+  }
  `;
  const blob=new Blob([bootstrap],{type:"text/javascript"});
  const workerUrl=URL.createObjectURL(blob);
  const worker=new Worker(workerUrl);
  worker._bootstrapUrl=workerUrl;
+ worker._startupError=null;
+ worker.addEventListener("error",event=>{
+  worker._startupError=new Error(event.message||"Nie udało się uruchomić Workera Stockfish.");
+ });
+ worker.addEventListener("message",event=>{
+  if(typeof event.data==="string"&&event.data.startsWith("ENGINE_ERROR:"))
+   worker._startupError=new Error(event.data.slice(13).trim());
+ });
  return worker;
 }
 function waitEngineMessage(worker,match,timeout=30000){
  return new Promise((resolve,reject)=>{
+  if(worker._startupError){reject(worker._startupError);return;}
   const cleanup=()=>{clearTimeout(timer);worker.removeEventListener("message",handler);worker.removeEventListener("error",onError);};
-  const timer=setTimeout(()=>{cleanup();reject(new Error("Przekroczono czas oczekiwania na Stockfisha. Sprawdź połączenie z CDN i plik WASM."));},timeout);
-  const handler=event=>{const line=String(event.data||"");if(match(line)){cleanup();resolve(line);}};
+  const timer=setTimeout(()=>{cleanup();reject(new Error("Stockfish nie odpowiedział w wyznaczonym czasie. Sprawdź dostęp do jsDelivr oraz pobranie pliku WASM."));},timeout);
+  const handler=event=>{
+   const line=String(event.data||"");
+   if(line.startsWith("ENGINE_ERROR:")){cleanup();reject(new Error(line.slice(13).trim()));return;}
+   if(match(line)){cleanup();resolve(line);}
+  };
   const onError=event=>{cleanup();reject(new Error("Błąd Workera Stockfish: "+(event.message||"nie udało się załadować silnika")));};
   worker.addEventListener("message",handler);worker.addEventListener("error",onError);
+  if(worker._startupError){cleanup();reject(worker._startupError);}
  });
 }
 async function engineAnalyzeFen(worker,fen,depth=9){
@@ -472,6 +492,11 @@ async function analyzeFinishedGame(){
  try{
   progress.textContent="Ładuję Stockfish (około 2 MB)…";
   const worker=createAnalysisWorker();analysisWorker=worker;
+  worker.addEventListener("message",event=>{
+   const message=String(event.data||"");
+   if(message.startsWith("ENGINE_STATUS:")&&progress.isConnected)
+    progress.textContent=message.slice(14).trim();
+  });
   const uciReady=waitEngineMessage(worker,line=>line==="uciok",45000);
   worker.postMessage("uci");await uciReady;
   worker.postMessage("setoption name Hash value 32");
