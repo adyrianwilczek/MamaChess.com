@@ -62,7 +62,7 @@ function lessonTask(id){
    if(!legal)throw new Error("Nielegalny ruch w sekwencji lekcji "+(id+1)+": "+from+"-"+to+" ("+check.fen()+")");
    check.move({from,to,promotion:promotion||"q"});
   }
-  return {game,steps:steps.map(([color,from,to,promotion])=>({color,from,to,promotion:promotion||"q"})),stepIndex:0,playerColor:"w",playedSAN:[],prompt,why,move:{from:steps[0][1],to:steps[0][2]}};
+  return {game,steps:steps.map(([color,from,to,promotion])=>({color,from,to,promotion})),stepIndex:0,playerColor:"w",playedSAN:[],prompt,why,move:{from:steps[0][1],to:steps[0][2]}};
  };
  const T=(from,to,prompt,why,extra=[],turn="w",castle="-",ep="-",wk="h1",bk="h8",promotion=false)=>{
   const pieces=[[wk,"w","k"],[bk,"b","k"],...extra];
@@ -204,6 +204,33 @@ function lessonTask(id){
  return challenge;
 }
 
+
+function auditAllLessons(){
+ const failures=[];
+ for(let id=0;id<80;id++){
+  try{
+   const challenge=lessonTask(id);
+   if(challenge.steps){
+    const test=new Chess(challenge.game.fen());
+    for(let n=0;n<challenge.steps.length;n++){
+     const step=challenge.steps[n];
+     if(test.turn()!==step.color)throw new Error("zła kolejność kolorów przy ruchu "+(n+1));
+     const move=test.moves({square:step.from,verbose:true}).find(m=>m.to===step.to&&(!step.promotion||m.promotion===step.promotion));
+     if(!move)throw new Error("nielegalny ruch "+step.from+"-"+step.to+" przy kroku "+(n+1));
+     test.move({from:step.from,to:step.to,promotion:step.promotion||"q"});
+    }
+    if(!challenge.steps.some(step=>step.color==="w"))throw new Error("brak ruchu uczennicy");
+   }else{
+    const legal=challenge.game.moves({verbose:true});
+    const accepted=legal.some(move=>challenge.goal?challenge.goal(challenge.game,move):(move.from===challenge.move.from&&move.to===challenge.move.to));
+    if(!accepted)throw new Error("brak legalnego ruchu zaliczającego zadanie");
+   }
+  }catch(error){failures.push({lesson:id+1,error:error.message});}
+ }
+ console.info("[MamaChess] Audyt lekcji: "+(80-failures.length)+"/80 pozycji i rozwiązań poprawnych.",failures);
+ return failures;
+}
+const lessonAuditFailures=auditAllLessons();
 const coachSVG='<svg class="coach-avatar" viewBox="0 0 140 150" role="img" aria-label="Trener szachowy MamaChess"><defs><linearGradient id="coachCoat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#334967"/><stop offset="1" stop-color="#172840"/></linearGradient><linearGradient id="coachSkin" x1="0" x2="1"><stop stop-color="#f2c9a7"/><stop offset="1" stop-color="#d99d79"/></linearGradient></defs><ellipse cx="70" cy="142" rx="48" ry="7" fill="#16263b" opacity=".12"/><path d="M22 137 Q25 92 48 88 L92 88 Q116 97 119 137Z" fill="url(#coachCoat)"/><path d="M51 89 L70 113 L88 89 L80 137 L61 137Z" fill="#f3f0e9"/><path d="M49 90 L70 111 L61 124 L42 97Z M91 90 L70 111 L80 124 L99 97Z" fill="#d2ad68"/><path d="M43 47 Q42 13 70 12 Q100 14 99 49 L95 75 Q88 94 70 95 Q51 92 45 74Z" fill="url(#coachSkin)"/><path d="M42 49 Q34 19 58 8 Q89 -1 103 26 Q109 39 99 54 L93 36 Q75 42 57 29 Q54 43 42 49Z" fill="#5a4438"/><path d="M45 47 Q37 31 44 19 Q33 30 39 49Z M96 45 Q105 29 98 18 Q111 30 101 50Z" fill="#46372f"/><path d="M55 56 Q61 51 66 56 M76 56 Q83 51 88 56" fill="none" stroke="#573d34" stroke-width="2.6" stroke-linecap="round"/><circle cx="61" cy="61" r="2.6" fill="#283448"/><circle cx="82" cy="61" r="2.6" fill="#283448"/><path d="M70 63 L67 73 L73 74" fill="none" stroke="#bd8064" stroke-width="1.8" stroke-linecap="round"/><path d="M61 81 Q70 87 80 80" fill="none" stroke="#8e5148" stroke-width="2.3" stroke-linecap="round"/><path d="M48 43 Q56 34 66 41 M75 41 Q86 33 94 43" fill="none" stroke="#4b3932" stroke-width="3" stroke-linecap="round"/></svg>';
 const trainerNames={Leon:"Leon",Magnus:"Magnus",Pawn:"Pawn"};
 function trainerAvatar(){
@@ -379,6 +406,91 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
  }
  return h;
 }
+
+let analysisWorker=null,analysisBusy=false;
+const STOCKFISH_CDN="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/";
+function createAnalysisWorker(){
+ const source='self.Module={locateFile:function(path){return "'+STOCKFISH_CDN+'"+path;}};importScripts("'+STOCKFISH_CDN+'stockfish-19-lite-single.js");';
+ const blob=new Blob([source],{type:"text/javascript"});
+ const url=URL.createObjectURL(blob);
+ const worker=new Worker(url);worker._blobUrl=url;return worker;
+}
+function waitEngineMessage(worker,match,timeout=30000){
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{worker.removeEventListener("message",handler);reject(new Error("Silnik szachowy nie odpowiedział na czas."));},timeout);
+  const handler=event=>{const line=String(event.data||"");if(match(line)){clearTimeout(timer);worker.removeEventListener("message",handler);resolve(line);}};
+  worker.addEventListener("message",handler);
+ });
+}
+async function engineAnalyzeFen(worker,fen,depth=9){
+ const result={score:null,mate:null,bestmove:null};
+ const done=waitEngineMessage(worker,line=>line.startsWith("bestmove "));
+ const onInfo=event=>{
+  const line=String(event.data||"");
+  const score=line.match(/\bscore (cp|mate) (-?\d+)/);
+  if(score){if(score[1]==="cp"){result.score=Number(score[2]);result.mate=null;}else{result.mate=Number(score[2]);result.score=Number(score[2])<0?-30000:30000;}}
+ };
+ worker.addEventListener("message",onInfo);
+ worker.postMessage("position fen "+fen);worker.postMessage("go depth "+depth);
+ const line=await done;worker.removeEventListener("message",onInfo);
+ result.bestmove=(line.match(/^bestmove (\S+)/)||[])[1]||null;return result;
+}
+function uciMove(move){return move.from+move.to+(move.promotion||"");}
+function formatEval(value,mate){
+ if(mate!==null&&mate!==undefined)return "Mat w "+Math.abs(mate);
+ const n=(value||0)/100;return (n>0?"+":"")+n.toFixed(1);
+}
+function qualityLabel(loss,isBest,sacrifice){
+ if(isBest&&sacrifice&&loss<=18)return ["!!","brilliant"];
+ if(loss<=18)return ["!","good"];
+ if(loss<=55)return ["?!","inaccuracy"];
+ if(loss<=140)return ["?","mistake"];
+ return ["??","blunder"];
+}
+async function analyzeFinishedGame(){
+ if(analysisBusy||!chess.isGameOver())return;
+ analysisBusy=true;
+ const button=$("#analyzeGameBtn");if(button){button.disabled=true;button.textContent="Analizuję…";}
+ const overlay=document.createElement("div");overlay.className="analysis-overlay";
+ overlay.innerHTML='<section class="analysis-modal"><button class="modal-close" type="button" aria-label="Zamknij analizę">×</button><div class="eyebrow">MAMACHESS ENGINE</div><h2>Analiza partii</h2><p class="analysis-progress">Uruchamiam silnik szachowy…</p><div class="analysis-results"></div><div class="analysis-legend"><span>!! genialny ruch</span><span>! dobry ruch</span><span>?! niedokładność</span><span>? błąd</span><span>?? poważny błąd</span></div></section>';
+ document.body.append(overlay);overlay.querySelector(".modal-close").onclick=()=>overlay.remove();
+ const progress=overlay.querySelector(".analysis-progress"),results=overlay.querySelector(".analysis-results");
+ try{
+  const worker=createAnalysisWorker();analysisWorker=worker;
+  worker.postMessage("uci");await waitEngineMessage(worker,line=>line==="uciok",45000);
+  worker.postMessage("setoption name Threads value 1");worker.postMessage("setoption name Hash value 32");
+  worker.postMessage("isready");await waitEngineMessage(worker,line=>line==="readyok",45000);
+  const moves=chess.history({verbose:true}),replay=new Chess();
+  for(let i=0;i<moves.length;i++){
+   const played=moves[i],beforeFen=replay.fen();
+   progress.textContent="Analiza ruchu "+(i+1)+" z "+moves.length+"…";
+   const best=await engineAnalyzeFen(worker,beforeFen,9);
+   const piece=replay.get(played.from);
+   replay.move({from:played.from,to:played.to,promotion:played.promotion||"q"});
+   const after=await engineAnalyzeFen(worker,replay.fen(),9);
+   const loss=best.score===null||after.score===null?0:Math.max(0,best.score+after.score);
+   const isBest=best.bestmove===uciMove(played);
+   const opponentCanTake=replay.moves({verbose:true}).some(m=>m.to===played.to&&m.captured);
+   const values={p:1,n:3,b:3,r:5,q:9,k:100};
+   const sacrifice=!!piece&&values[piece.type]>=3&&opponentCanTake;
+   const [label,kind]=qualityLabel(loss,isBest,sacrifice);
+   const whiteEval=replay.turn()==="w"?(after.score??0):-(after.score??0);
+   const row=document.createElement("div");row.className="analysis-row";
+   row.innerHTML='<span class="analysis-number">'+(Math.floor(i/2)+1)+(played.color==="w"?".":"…")+'</span><b class="analysis-san"></b><strong class="analysis-mark mark-'+kind+'">'+label+'</strong><span class="analysis-eval">'+formatEval(whiteEval,after.mate)+'</span><small></small>';
+   row.querySelector(".analysis-san").textContent=played.san;
+   row.querySelector("small").textContent=isBest?"Najlepszy ruch silnika":"Strata ok. "+(loss/100).toFixed(2)+" piona";
+   results.append(row);
+  }
+  progress.textContent="Gotowe. Przeanalizowano "+moves.length+" półruchów. Ocena ruchów jest szacowana na podstawie Stockfish.";
+ }catch(error){
+  console.error("Analiza partii nie powiodła się:",error);
+  progress.textContent="Nie udało się uruchomić analizy: "+error.message;
+ }finally{
+  if(analysisWorker){analysisWorker.terminate();if(analysisWorker._blobUrl)URL.revokeObjectURL(analysisWorker._blobUrl);analysisWorker=null;}
+  analysisBusy=false;if(button){button.disabled=false;button.textContent="Analizuj partię";}
+ }
+}
+
 function recordGameIfFinished(){
  if(!chess.isGameOver()||gameRecorded)return;
  gameRecorded=true;p.games++;
@@ -414,6 +526,7 @@ function drawGame(){
  $$("[data-sq]").forEach(s=>s.onclick=()=>gameClick(s.dataset.sq));
  $("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?(chess.turn()!==playerColor?"Mat! Wygrywasz partię.":"Mat. Tym razem wygrywa bot."):"Partia zakończona remisem."):chess.turn()===playerColor?("Twoja kolej, grasz "+(playerColor==="w"?"białymi":"czarnymi")+"."):"Ruch "+(playerColor==="w"?"czarnych":"białych")+"...";
  const drawBadge=$("#drawResultBadge");if(drawBadge)drawBadge.hidden=!chess.isStalemate();
+ const analyzeButton=$("#analyzeGameBtn");if(analyzeButton)analyzeButton.hidden=!chess.isGameOver();
  recordGameIfFinished();
 }
 function finishPlayerMove(from,to,promotion="q"){
@@ -475,6 +588,7 @@ function botMove(){
  try{chess.move({from:choice.from,to:choice.to,promotion:"q"});}catch(error){console.error("Bot nie wykonał ruchu:",error);return}
  selected=null;drawGame();
 }
+$("#analyzeGameBtn").onclick=()=>analyzeFinishedGame();
 $("#resetGameBtn").onclick=chooseGameColor;
 $("#undoBtn").onclick=()=>{
  clearTimeout(botTimer);
