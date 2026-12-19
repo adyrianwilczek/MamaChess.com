@@ -410,9 +410,19 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
 let analysisWorker=null,analysisBusy=false;
 const STOCKFISH_CDN="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/";
 function createAnalysisWorker(){
- // Uruchom plik silnika bezpośrednio jako Worker. Dzięki temu plik WASM
- // jest pobierany z tego samego katalogu CDN co skrypt silnika.
- return new Worker(STOCKFISH_CDN+"stockfish-19-lite-single.js");
+ // Worker tworzony z Blob ma origin strony, a silnik jest dołączany
+ // wewnątrz niego przez importScripts. To omija blokadę konstruktora
+ // Worker dla skryptów wskazujących bezpośrednio na obcą domenę.
+ const bootstrap=`
+  const ENGINE_BASE="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/";
+  self.Module={locateFile:function(path){return ENGINE_BASE+path;}};
+  importScripts(ENGINE_BASE+"stockfish-19-lite-single.js");
+ `;
+ const blob=new Blob([bootstrap],{type:"text/javascript"});
+ const workerUrl=URL.createObjectURL(blob);
+ const worker=new Worker(workerUrl);
+ worker._bootstrapUrl=workerUrl;
+ return worker;
 }
 function waitEngineMessage(worker,match,timeout=30000){
  return new Promise((resolve,reject)=>{
@@ -485,7 +495,7 @@ async function analyzeFinishedGame(){
   console.error("Analiza partii nie powiodła się:",error);
   progress.textContent="Nie udało się uruchomić analizy: "+error.message;
  }finally{
-  if(analysisWorker){analysisWorker.terminate();analysisWorker=null;}
+  if(analysisWorker){analysisWorker.terminate();if(analysisWorker._bootstrapUrl)URL.revokeObjectURL(analysisWorker._bootstrapUrl);analysisWorker=null;}
   analysisBusy=false;if(button){button.disabled=false;button.textContent="Analizuj partię";}
  }
 }
