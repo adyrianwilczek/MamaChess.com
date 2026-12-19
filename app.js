@@ -184,7 +184,7 @@ function lessonTask(id){
  ];
  const fromSAN=line=>{const game=new Chess(),steps=[];for(const san of line){const move=game.move(san);if(!move)throw new Error("Nielegalny ruch w sekwencji kursu: "+san);steps.push([move.color,move.from,move.to,move.promotion]);}return steps;};
  for(let i=10;i<55;i++){const line=practiceLines[(i-10)%practiceLines.length];guided[i]=()=>M("Przećwicz: "+lessons[i].title,lessons[i].explain+" Wykonaj cały plan, obserwując odpowiedzi przeciwnika. Po każdym ruchu sprawdź, co zmieniło się na planszy.",fromSAN(line));}
- if(guided[id])tasks[id]=guided[id];
+ if(guided[id]&&id!==0)tasks[id]=guided[id];
  if(!tasks[id])throw new Error("Brak zadania dla lekcji "+(id+1));
  const challenge=tasks[id]();
  // Cele specjalnych lekcji oceniamy po regułach szachowych.
