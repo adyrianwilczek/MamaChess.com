@@ -184,7 +184,9 @@ function lessonTask(id){
  ];
  const fromSAN=line=>{const game=new Chess(),steps=[];for(const san of line){const move=game.move(san);if(!move)throw new Error("Nielegalny ruch w sekwencji kursu: "+san);steps.push([move.color,move.from,move.to,move.promotion]);}return steps;};
  for(let i=10;i<55;i++){const line=practiceLines[(i-10)%practiceLines.length];guided[i]=()=>M("Przećwicz: "+lessons[i].title,lessons[i].explain+" Wykonaj cały plan, obserwując odpowiedzi przeciwnika. Po każdym ruchu sprawdź, co zmieniło się na planszy.",fromSAN(line));}
- if(guided[id]&&id!==0)tasks[id]=guided[id];
+ // Każda lekcja korzysta z własnego zadania z tablicy tasks.
+ // Nie nadpisujemy ich powtarzalnymi sekwencjami debiutowymi.
+ // Zadania T() zawierają też specjalnie przygotowane pozycje środkowej gry i końcówek.
  if(!tasks[id])throw new Error("Brak zadania dla lekcji "+(id+1));
  const challenge=tasks[id]();
  // Lekcja 1: oba podstawowe ruchy pionka z e2 są poprawne.
