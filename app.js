@@ -187,6 +187,8 @@ function lessonTask(id){
  if(guided[id]&&id!==0)tasks[id]=guided[id];
  if(!tasks[id])throw new Error("Brak zadania dla lekcji "+(id+1));
  const challenge=tasks[id]();
+ // Lekcja 1: oba podstawowe ruchy pionka z e2 są poprawne.
+ if(id===0)challenge.goal=(game,move)=>move.from==="e2"&&(move.to==="e3"||move.to==="e4");
  // Cele specjalnych lekcji oceniamy po regułach szachowych.
  if(id===60)challenge.goal=(game,move)=>move.flags.includes("k")||move.flags.includes("q");
  if(id===61)challenge.goal=(game,move)=>{game.move({from:move.from,to:move.to,promotion:"q"});const ok=game.isCheckmate();game.undo();return ok};
@@ -352,7 +354,11 @@ let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameReco
 function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button type="button" class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$$("[data-bot]").forEach(b=>b.addEventListener("click",()=>{bot=+b.dataset.bot;botList();if(gameStarted)drawGame()}))}botList();
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSquare=null,showMateMarks=false){
- const a=g.board();let h="",mateWinner=null,mateLoser=null,kingSquares={w:null,b:null};
+ const a=g.board();let h="",mateWinner=null,mateLoser=null,checkKing=null,kingSquares={w:null,b:null};
+ if(showMateMarks&&g.isCheck()){
+  const checkedColor=g.turn();
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const piece=a[r][c];if(piece&&piece.type==="k"&&piece.color===checkedColor)checkKing=String.fromCharCode(97+c)+(8-r)}
+ }
  if(showMateMarks&&g.isCheckmate()){
   mateLoser=g.turn();mateWinner=mateLoser==="w"?"b":"w";
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const piece=a[r][c];if(piece&&piece.type==="k")kingSquares[piece.color]=String.fromCharCode(97+c)+(8-r)}
@@ -362,7 +368,7 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
  for(let rr=0;rr<8;rr++){const boardRow=orientation?7-rr:rr;
   for(let cc=0;cc<8;cc++){const boardCol=orientation?7-cc:cc,rank=8-boardRow,sq=String.fromCharCode(97+boardCol)+rank,pc=a[boardRow][boardCol],light=(boardRow+boardCol)%2===0;
    const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured),isWinnerKing=!!pc&&pc.type==="k"&&pc.color===mateWinner,isLoserKing=!!pc&&pc.type==="k"&&pc.color===mateLoser;
-   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+(isWinnerKing?' mate-winning-square':'')+(isLoserKing?' mate-losing-square':'')+'" data-sq="'+sq+'">'+
+   h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+(isWinnerKing?' mate-winning-square':'')+(isLoserKing?' mate-losing-square':'')+(checkKing===sq?' king-in-check':'')+'" data-sq="'+sq+'">'+
     (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+(isLoserKing?" mate-loser-king":"")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+
     (isWinnerKing?'<span class="mate-crown" aria-label="Zielona korona zwycięzcy">♛</span>':"")+
     (isLoserKing?'<span class="mate-loser-mark" aria-label="Przewrócony król">♚</span>':"")+
@@ -407,6 +413,7 @@ function drawGame(){
  $("#gameBoard").innerHTML=boardHTML(chess,null,legal,flipped,selected,true);
  $$("[data-sq]").forEach(s=>s.onclick=()=>gameClick(s.dataset.sq));
  $("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?(chess.turn()!==playerColor?"Mat! Wygrywasz partię.":"Mat. Tym razem wygrywa bot."):"Partia zakończona remisem."):chess.turn()===playerColor?("Twoja kolej, grasz "+(playerColor==="w"?"białymi":"czarnymi")+"."):"Ruch "+(playerColor==="w"?"czarnych":"białych")+"...";
+ const drawBadge=$("#drawResultBadge");if(drawBadge)drawBadge.hidden=!chess.isStalemate();
  recordGameIfFinished();
 }
 function finishPlayerMove(from,to,promotion="q"){
