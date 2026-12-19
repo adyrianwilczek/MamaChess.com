@@ -338,9 +338,9 @@ function runBoardLesson(id,challenge,special=false){
  draw();
 }
 function lesson(id){
- if(!lessonUnlocked(id)){const prev=lessons[id-1]?.title||"poprzednią lekcję";return}
- runBoardLesson(id,lessonTask(id));
-}
+  if(!lessonUnlocked(id))return;
+  try{runBoardLesson(id,lessonTask(id));}catch(error){console.error("Błąd lekcji "+(id+1)+":",error);const notice=document.createElement("div");notice.className="lesson-overlay";notice.innerHTML='<div class="lesson-modal"><button class="modal-close" aria-label="Zamknij">×</button><h2>Nie udało się uruchomić lekcji</h2><p>Wystąpił problem z przygotowaniem tej pozycji. Postęp nie zostanie zmieniony.</p><p class="lesson-feedback bad"></p></div>';notice.querySelector(".lesson-feedback").textContent="Błąd techniczny lekcji "+(id+1)+". Spróbuj ponownie później.";notice.querySelector(".modal-close").onclick=()=>notice.remove();document.body.append(notice)}
+ }
 function bestMoveLesson(){
  const fen="rnb1k1r1/p1q2ppp/2p2n2/1p1pp3/4P3/BBP1RN2/P1PP1PPP/R2Q2K1 w - - 0 1";
  const game=new Chess(fen),move=game.moves({square:"f3",verbose:true}).find(m=>m.to==="e5");
