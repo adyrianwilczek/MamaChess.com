@@ -241,3 +241,21 @@ body[data-piece-style="neo"] .piece-glyph.piece-white{color:#e7fbff!important;-w
 .analysis-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:17px;color:var(--muted);font-size:11px}
 .analysis-legend span{padding:5px 8px;background:var(--surface,#f7f8fb);border-radius:6px}
 @media(max-width:520px){.analysis-modal{padding:20px 14px}.analysis-row{grid-template-columns:30px 1fr 38px 52px;padding:8px}.analysis-row small{font-size:10px}}
+
+
+/* Animacja Bumbuma: podniesienie i zbicie króla oraz widoczny znak mata. */
+.chessboard{position:relative}
+.bumbum-target-king{z-index:4;animation:bumbumKingLift 1.4s ease-in-out both;transform-origin:center}
+.bumbum-hand{position:absolute;z-index:8;inset:0;display:grid;place-items:center;font-family:"Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:clamp(28px,5vw,54px);pointer-events:none;filter:drop-shadow(0 3px 3px #0005)}
+.bumbum-hand.stage-1{animation:bumbumReach .7s ease-out both}
+.bumbum-hand.stage-2{animation:bumbumGrab .7s ease-in both}
+@keyframes bumbumReach{from{transform:translate(65px,-55px) rotate(-35deg);opacity:0}to{transform:translate(0,0) rotate(0);opacity:1}}
+@keyframes bumbumGrab{from{transform:translateY(0) scale(1)}to{transform:translateY(-28px) scale(1.18)}}
+@keyframes bumbumKingLift{0%,45%{transform:translateY(0) scale(1)}100%{transform:translateY(-24px) scale(1.12);filter:drop-shadow(0 5px 5px #0007)}}
+.bumbum-captured-king{opacity:.42}
+.bumbum-mate-banner{position:absolute;z-index:12;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;background:#101b33c9;color:white;text-align:center;pointer-events:none;animation:bumbumMateAppear .35s ease-out both}
+.bumbum-mate-banner strong{font:900 clamp(42px,8vw,76px)/1 'DM Sans',sans-serif;letter-spacing:5px;color:#ffdf78;text-shadow:0 4px 15px #0008}
+.bumbum-mate-banner small{font:800 11px 'DM Sans',sans-serif;letter-spacing:2px}
+.bumbum-mate-banner .mate-stamp{display:grid;place-items:center;width:58px;height:58px;border:2px solid #ffdf78;border-radius:50%;font:38px serif;color:#ffdf78}
+@keyframes bumbumMateAppear{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.bumbum-target-king,.bumbum-hand,.bumbum-mate-banner{animation:none}}
