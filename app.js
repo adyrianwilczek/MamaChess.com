@@ -398,7 +398,7 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
   for(let cc=0;cc<8;cc++){const boardCol=orientation?7-cc:cc,rank=8-boardRow,sq=String.fromCharCode(97+boardCol)+rank,pc=a[boardRow][boardCol],light=(boardRow+boardCol)%2===0;
    const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured),isBumbumKing=bumbumWins&&sq===bumbumKingSquare,isWinnerKing=!!pc&&pc.type==="k"&&pc.color===mateWinner,isLoserKing=!!pc&&pc.type==="k"&&pc.color===mateLoser;
    h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+(isWinnerKing?' mate-winning-square':'')+(isLoserKing?' mate-losing-square':'')+(checkKing===sq?' king-in-check':'')+'" data-sq="'+sq+'">'+
-    (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+(isLoserKing?" mate-loser-king":"")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+
+    ((pc||isBumbumKing)?'<span class="piece-glyph '+((isBumbumKing?playerColor:pc.color)==="w"?"piece-white":"piece-black")+(isLoserKing?" mate-loser-king":"")+(isBumbumKing?" bumbum-captured-king":"")+'" aria-hidden="true">'+glyph[isBumbumKing?"k":pc.type]+'</span>':"")+
     (isWinnerKing?'<span class="mate-crown" aria-label="Zielona korona zwycięzcy">♛</span>':"")+
     (isLoserKing?'<span class="mate-loser-mark" aria-label="Przewrócony król">♚</span>':"")+(isBumbumKing?'<span class="mate-loser-mark" aria-label="Król zbity przez bumbuma">💥</span>':"")+
     (highlight===sq?'<span class="wrong-x" aria-hidden="true">×</span>':"")+
