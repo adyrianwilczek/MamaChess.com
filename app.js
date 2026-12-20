@@ -410,23 +410,32 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
 }
 
 let analysisWorker=null,analysisBusy=false;
-const STOCKFISH_CDN="https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/";
+const STOCKFISH_CDN_CANDIDATES=[
+ "https://unpkg.com/stockfish@19.0.2/bin/",
+ "https://cdn.jsdelivr.net/npm/stockfish@19.0.2/bin/"
+];
 async function createAnalysisWorker(onStatus){
- // Pobierz skrypt silnika przez fetch z poziomu strony, a następnie
- // uruchom jego treść w Blob Workerze. importScripts() z obcego origin
- // w Blob Workerze było blokowane przez przeglądarkę.
  onStatus&&onStatus("Pobieram plik Stockfish…");
- const response=await fetch(STOCKFISH_CDN+"stockfish-19-lite-single.js",{mode:"cors",cache:"no-cache"});
- if(!response.ok)throw new Error("Nie można pobrać Stockfisha (HTTP "+response.status+").");
- const engineSource=await response.text();
- if(!engineSource.includes("stockfish")&&!engineSource.includes("Stockfish")&&!engineSource.includes("Module"))
-  throw new Error("Serwer CDN zwrócił nieprawidłowy plik silnika.");
- const bootstrap='var Module={locateFile:function(path){return "'+STOCKFISH_CDN+'"+path;},onAbort:function(reason){postMessage("ENGINE_ERROR: "+reason);}};\\n';
+ let engineSource=null,engineBase=null,lastError=null;
+ for(const base of STOCKFISH_CDN_CANDIDATES){
+  try{
+   const response=await fetch(base+"stockfish-19-lite-single.js",{mode:"cors",cache:"no-cache"});
+   if(!response.ok)throw new Error("HTTP "+response.status);
+   const source=await response.text();
+   if(!source.includes("stockfish")&&!source.includes("Stockfish")&&!source.includes("Module"))
+    throw new Error("CDN zwrócił nieprawidłowy plik silnika.");
+   engineSource=source;engineBase=base;break;
+  }catch(error){lastError=error;}
+ }
+ if(!engineSource)throw new Error("Nie można pobrać Stockfisha z dostępnych serwerów. "+(lastError&&lastError.message||"Sprawdź połączenie."));
+ const bootstrap='var Module={locateFile:function(path){return "'+engineBase+'"+path;},onAbort:function(reason){postMessage("ENGINE_ERROR: "+reason);}};\n';
  const blob=new Blob([bootstrap,engineSource],{type:"text/javascript"});
  const workerUrl=URL.createObjectURL(blob);
- const worker=new Worker(workerUrl);
- worker._bootstrapUrl=workerUrl;
- return worker;
+ try{
+  const worker=new Worker(workerUrl);
+  worker._bootstrapUrl=workerUrl;
+  return worker;
+ }catch(error){URL.revokeObjectURL(workerUrl);throw error;}
 }
 function waitEngineMessage(worker,match,timeout=30000){
  return new Promise((resolve,reject)=>{
