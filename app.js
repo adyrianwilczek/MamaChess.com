@@ -378,7 +378,7 @@ function bestMoveLesson(){
  if(!move){console.error("Special best move puzzle position invalid");return}
  runBoardLesson(59,{game,move,prompt:"Znajdź najlepszy ruch! Skoczek na f3 może zbić pionka na e5.",why:"Skoczek z f3 bije pionka na e5. To taktyczne uderzenie i najlepszy ruch w zadanej pozycji."},true);
 }
-const bots=[["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"],["bumbum",1,"Niepokonany 💀","💀"]];
+const bots=[["bumbum",1,"Niepokonany 💀","💀"],["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"]];
 let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameRecorded=false,botTimer=null,gameStarted=false,bumbumWins=false,bumbumKingSquare=null;
 function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button type="button" class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$$("[data-bot]").forEach(b=>b.addEventListener("click",()=>{bot=+b.dataset.bot;botList();if(gameStarted)drawGame()}))}botList();
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
@@ -610,7 +610,7 @@ function gameClick(sq){
 }
 function botMove(){
  if(!gameStarted||bumbumWins||chess.isGameOver()||chess.turn()===playerColor)return;
- if(bot===7){
+ if(bot===0){
   const board=chess.board();
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){const piece=board[row][col];if(piece&&piece.type==="k"&&piece.color===playerColor)bumbumKingSquare=String.fromCharCode(97+col)+(8-row);}
   if(bumbumKingSquare)chess.remove(bumbumKingSquare);
