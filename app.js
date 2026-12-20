@@ -378,8 +378,8 @@ function bestMoveLesson(){
  if(!move){console.error("Special best move puzzle position invalid");return}
  runBoardLesson(59,{game,move,prompt:"Znajdź najlepszy ruch! Skoczek na f3 może zbić pionka na e5.",why:"Skoczek z f3 bije pionka na e5. To taktyczne uderzenie i najlepszy ruch w zadanej pozycji."},true);
 }
-const bots=[["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"]];
-let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameRecorded=false,botTimer=null,gameStarted=false;
+const bots=[["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"],["bumbum",1,"Niepokonany 💀","💀"]];
+let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameRecorded=false,botTimer=null,gameStarted=false,bumbumWins=false,bumbumKingSquare=null;
 function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button type="button" class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$$("[data-bot]").forEach(b=>b.addEventListener("click",()=>{bot=+b.dataset.bot;botList();if(gameStarted)drawGame()}))}botList();
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSquare=null,showMateMarks=false){
@@ -396,11 +396,11 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
  const labels={k:"król",q:"hetman",r:"wieża",b:"goniec",n:"skoczek",p:"pionek"};
  for(let rr=0;rr<8;rr++){const boardRow=orientation?7-rr:rr;
   for(let cc=0;cc<8;cc++){const boardCol=orientation?7-cc:cc,rank=8-boardRow,sq=String.fromCharCode(97+boardCol)+rank,pc=a[boardRow][boardCol],light=(boardRow+boardCol)%2===0;
-   const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured),isWinnerKing=!!pc&&pc.type==="k"&&pc.color===mateWinner,isLoserKing=!!pc&&pc.type==="k"&&pc.color===mateLoser;
+   const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured),isBumbumKing=bumbumWins&&sq===bumbumKingSquare,isWinnerKing=!!pc&&pc.type==="k"&&pc.color===mateWinner,isLoserKing=!!pc&&pc.type==="k"&&pc.color===mateLoser;
    h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+(isWinnerKing?' mate-winning-square':'')+(isLoserKing?' mate-losing-square':'')+(checkKing===sq?' king-in-check':'')+'" data-sq="'+sq+'">'+
     (pc?'<span class="piece-glyph '+(pc.color==="w"?"piece-white":"piece-black")+(isLoserKing?" mate-loser-king":"")+'" aria-hidden="true">'+glyph[pc.type]+'</span>':"")+
     (isWinnerKing?'<span class="mate-crown" aria-label="Zielona korona zwycięzcy">♛</span>':"")+
-    (isLoserKing?'<span class="mate-loser-mark" aria-label="Przewrócony król">♚</span>':"")+
+    (isLoserKing?'<span class="mate-loser-mark" aria-label="Przewrócony król">♚</span>':"")+(isBumbumKing?'<span class="mate-loser-mark" aria-label="Król zbity przez bumbuma">💥</span>':"")+
     (highlight===sq?'<span class="wrong-x" aria-hidden="true">×</span>':"")+
     (isLegal?'<span class="'+(isCapture?'move-capture':'move-dot')+'" aria-hidden="true"></span>':"")+
     (cc===0?'<span class="coord rank">'+rank+'</span>':"")+(rr===7?'<span class="coord file">'+String.fromCharCode(97+boardCol)+'</span>':"")+'</button>';
@@ -539,7 +539,7 @@ function recordGameIfFinished(){
 }
 function startGame(color){
  clearTimeout(botTimer);
- playerColor=color;flipped=color==="b";chess=new Chess();selected=null;gameRecorded=false;gameStarted=true;
+ playerColor=color;flipped=color==="b";chess=new Chess();selected=null;gameRecorded=false;gameStarted=true;bumbumWins=false;bumbumKingSquare=null;
  const picker=$("#colorPicker"),layout=$("#playLayout");
  if(picker)picker.hidden=true;
  if(layout)layout.hidden=false;
@@ -562,9 +562,9 @@ function drawGame(){
  let legal=selected?chess.moves({square:selected,verbose:true}):[];
  $("#gameBoard").innerHTML=boardHTML(chess,null,legal,flipped,selected,true);
  $$("[data-sq]").forEach(s=>s.onclick=()=>gameClick(s.dataset.sq));
- $("#gameStatus").textContent=chess.isGameOver()?(chess.isCheckmate()?(chess.turn()!==playerColor?"Mat! Wygrywasz partię.":"Mat. Tym razem wygrywa bot."):"Partia zakończona remisem."):chess.turn()===playerColor?("Twoja kolej, grasz "+(playerColor==="w"?"białymi":"czarnymi")+"."):"Ruch "+(playerColor==="w"?"czarnych":"białych")+"...";
+ $("#gameStatus").textContent=bumbumWins?"BUMBUM zbił Twojego króla. MAT! 💀":chess.isGameOver()?(chess.isCheckmate()?(chess.turn()!==playerColor?"Mat! Wygrywasz partię.":"Mat. Tym razem wygrywa bot."):"Partia zakończona remisem."):chess.turn()===playerColor?("Twoja kolej, grasz "+(playerColor==="w"?"białymi":"czarnymi")+"."):"Ruch "+(playerColor==="w"?"czarnych":"białych")+"...";
  const drawBadge=$("#drawResultBadge");if(drawBadge)drawBadge.hidden=!chess.isStalemate();
- const analyzeButton=$("#analyzeGameBtn");if(analyzeButton)analyzeButton.hidden=!chess.isGameOver();
+ const analyzeButton=$("#analyzeGameBtn");if(analyzeButton)analyzeButton.hidden=bumbumWins||!chess.isGameOver();
  recordGameIfFinished();
 }
 function finishPlayerMove(from,to,promotion="q"){
@@ -594,7 +594,7 @@ function showPromotionMenu(from,to){
  menu.querySelector("button")?.focus();
 }
 function gameClick(sq){
- if(!gameStarted||chess.isGameOver()||chess.turn()!==playerColor||$("#promotionMenu"))return;
+ if(!gameStarted||bumbumWins||chess.isGameOver()||chess.turn()!==playerColor||$("#promotionMenu"))return;
  if(selected===sq){selected=null;drawGame();return}
  if(selected){
   const legal=chess.moves({square:selected,verbose:true});
@@ -609,7 +609,15 @@ function gameClick(sq){
  drawGame();
 }
 function botMove(){
- if(!gameStarted||chess.isGameOver()||chess.turn()===playerColor)return;
+ if(!gameStarted||bumbumWins||chess.isGameOver()||chess.turn()===playerColor)return;
+ if(bot===7){
+  const board=chess.board();
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){const piece=board[row][col];if(piece&&piece.type==="k"&&piece.color===playerColor)bumbumKingSquare=String.fromCharCode(97+col)+(8-row);}
+  if(bumbumKingSquare)chess.remove(bumbumKingSquare);
+  bumbumWins=true;selected=null;drawGame();
+  $("#gameStatus").textContent="BUMBUM zbił Twojego króla. MAT! 💀";
+  return;
+ }
  const moves=chess.moves({verbose:true});
  if(!moves.length){drawGame();return}
  // Preferuj mata, potem szacha i bicie. Odrzuć ruchy, po których bot sam pozostaje pod szachem (chess.js filtruje je).
@@ -630,6 +638,7 @@ $("#analyzeGameBtn").onclick=()=>analyzeFinishedGame();
 $("#resetGameBtn").onclick=chooseGameColor;
 $("#undoBtn").onclick=()=>{
  clearTimeout(botTimer);
+ if(bumbumWins){bumbumWins=false;if(bumbumKingSquare){chess.put({type:"k",color:playerColor},bumbumKingSquare);bumbumKingSquare=null;}selected=null;drawGame();return;}
  if(chess.history().length&&!gameRecorded){
   chess.undo();
   if(chess.history().length&&chess.turn()!==playerColor)chess.undo();
