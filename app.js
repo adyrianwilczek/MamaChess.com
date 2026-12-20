@@ -396,7 +396,7 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
  const labels={k:"król",q:"hetman",r:"wieża",b:"goniec",n:"skoczek",p:"pionek"};
  for(let rr=0;rr<8;rr++){const boardRow=orientation?7-rr:rr;
   for(let cc=0;cc<8;cc++){const boardCol=orientation?7-cc:cc,rank=8-boardRow,sq=String.fromCharCode(97+boardCol)+rank,pc=a[boardRow][boardCol],light=(boardRow+boardCol)%2===0;
-   const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured),isBumbumKing=bumbumWins&&sq===bumbumKingSquare,isBumbumTarget=sq===bumbumKingSquare&&bumbumAnimationStage>0,isWinnerKing=!!pc&&pc.type==="k"&&pc.color===mateWinner,isLoserKing=!!pc&&pc.type==="k"&&pc.color===mateLoser;
+   const targets=legalSquares.filter(m=>m.to===sq),isLegal=targets.length>0,isCapture=targets.some(m=>m.captured),isBumbumKing=showMateMarks&&bumbumWins&&sq===bumbumKingSquare,isBumbumTarget=showMateMarks&&sq===bumbumKingSquare&&bumbumAnimationStage>0,isWinnerKing=!!pc&&pc.type==="k"&&pc.color===mateWinner,isLoserKing=!!pc&&pc.type==="k"&&pc.color===mateLoser;
    h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+(isWinnerKing?' mate-winning-square':'')+(isLoserKing?' mate-losing-square':'')+(checkKing===sq?' king-in-check':'')+'" data-sq="'+sq+'">'+
     ((pc||isBumbumKing)?'<span class="piece-glyph '+((isBumbumKing?playerColor:pc.color)==="w"?"piece-white":"piece-black")+(isLoserKing?" mate-loser-king":"")+(isBumbumKing?" bumbum-captured-king":"")+(isBumbumTarget?" bumbum-target-king":"")+'" aria-hidden="true">'+glyph[isBumbumKing?"k":pc.type]+'</span>':"")+
     (isWinnerKing?'<span class="mate-crown" aria-label="Zielona korona zwycięzcy">♛</span>':"")+
@@ -406,7 +406,7 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
     (cc===0?'<span class="coord rank">'+rank+'</span>':"")+(rr===7?'<span class="coord file">'+String.fromCharCode(97+boardCol)+'</span>':"")+'</button>';
   }
  }
- if(bumbumWins)h+='<div class="bumbum-mate-banner"><span class="mate-stamp">♚</span><strong>MAT!</strong><small>BUMBUM WYGRYWA 💀</small></div>';
+ if(showMateMarks&&bumbumWins)h+='<div class="bumbum-mate-banner"><span class="mate-stamp">♚</span><strong>MAT!</strong><small>BUMBUM WYGRYWA 💀</small></div>';
  return h;
 }
 
