@@ -379,7 +379,7 @@ function bestMoveLesson(){
  runBoardLesson(59,{game,move,prompt:"Znajdź najlepszy ruch! Skoczek na f3 może zbić pionka na e5.",why:"Skoczek z f3 bije pionka na e5. To taktyczne uderzenie i najlepszy ruch w zadanej pozycji."},true);
 }
 const bots=[["bumbum",1,"Niepokonany 💀","💀"],["Oscar",250,"Początkujący","O"],["David",500,"Łagodny","D"],["Emma",750,"Rekreacyjny","E"],["Adrian",1000,"Średniozaawansowany","A"],["[IM] Dawid",2500,"Ekspert","I"],["Levy",2800,"Mistrz","L"],["[GM] Magnus",3400,"Arcymistrz","M"]];
-let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameRecorded=false,botTimer=null,gameStarted=false,bumbumWins=false,bumbumKingSquare=null,bumbumAnimationStage=0;
+let bot=0,playerColor="w",chess=new Chess(),flipped=false,selected=null,gameRecorded=false,botTimer=null,gameStarted=false,bumbumWins=false,bumbumKingSquare=null,bumbumAnimationStage=0,bumbumKingStartSquare=null;
 function botList(){$("#botList").innerHTML=bots.map((b,i)=>'<button type="button" class="bot-choice '+(bot===i?"selected":"")+'" data-bot="'+i+'"><span class="bot-dot">'+b[3]+'</span><span><b>'+b[0]+'</b><small>'+b[2]+'</small></span><span class="bot-elo">'+b[1]+'</span></button>').join("");$$("[data-bot]").forEach(b=>b.addEventListener("click",()=>{bot=+b.dataset.bot;botList();if(gameStarted)drawGame()}))}botList();
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSquare=null,showMateMarks=false){
@@ -400,7 +400,7 @@ function boardHTML(g,highlight=null,legalSquares=[],orientation=false,selectedSq
    h+='<button type="button" aria-label="'+sq+(pc?', '+(pc.color==="w"?"białe ":"czarne ")+labels[pc.type]:"")+'" class="square '+(light?'light':'dark')+(selectedSquare===sq?' selected':'')+(highlight===sq?' puzzle-selected wrong-move':'')+(isLegal?' legal-target':'')+(isWinnerKing?' mate-winning-square':'')+(isLoserKing?' mate-losing-square':'')+(checkKing===sq?' king-in-check':'')+'" data-sq="'+sq+'">'+
     ((pc||isBumbumKing)?'<span class="piece-glyph '+((isBumbumKing?playerColor:pc.color)==="w"?"piece-white":"piece-black")+(isLoserKing?" mate-loser-king":"")+(isBumbumKing?" bumbum-captured-king":"")+(isBumbumTarget?" bumbum-target-king":"")+'" aria-hidden="true">'+glyph[isBumbumKing?"k":pc.type]+'</span>':"")+
     (isWinnerKing?'<span class="mate-crown" aria-label="Zielona korona zwycięzcy">♛</span>':"")+
-    (isLoserKing?'<span class="mate-loser-mark" aria-label="Przewrócony król">♚</span>':"")+(isBumbumTarget?'<span class="bumbum-hand stage-'+bumbumAnimationStage+'" aria-label="Bumbum podnosi króla">🫳</span>':"")+(isBumbumKing?'<span class="mate-loser-mark" aria-label="Król zbity przez bumbuma">💥</span>':"")+
+    (isLoserKing?'<span class="mate-loser-mark" aria-label="Przewrócony król">♚</span>':"")+(isBumbumTarget&&bumbumAnimationStage===1?'<span class="bumbum-hand stage-1" aria-label="Bumbum sięga po króla">🫳</span>':"")+(isBumbumKing?'<span class="mate-loser-mark" aria-label="Król zbity przez bumbuma">💥</span>':"")+
     (highlight===sq?'<span class="wrong-x" aria-hidden="true">×</span>':"")+
     (isLegal?'<span class="'+(isCapture?'move-capture':'move-dot')+'" aria-hidden="true"></span>':"")+
     (cc===0?'<span class="coord rank">'+rank+'</span>':"")+(rr===7?'<span class="coord file">'+String.fromCharCode(97+boardCol)+'</span>':"")+'</button>';
@@ -612,21 +612,40 @@ function gameClick(sq){
 function botMove(){
  if(!gameStarted||bumbumWins||chess.isGameOver()||chess.turn()===playerColor)return;
  if(bot===0){
-  const board=chess.board();
-  for(let row=0;row<8;row++)for(let col=0;col<8;col++){const piece=board[row][col];if(piece&&piece.type==="k"&&piece.color===playerColor)bumbumKingSquare=String.fromCharCode(97+col)+(8-row);}
-  if(!bumbumKingSquare)return;
+  const board=chess.board(),botColor=playerColor==="w"?"b":"w";
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+   const piece=board[row][col],square=String.fromCharCode(97+col)+(8-row);
+   if(piece&&piece.type==="k"&&piece.color===playerColor)bumbumKingSquare=square;
+   if(piece&&piece.type==="k"&&piece.color===botColor)bumbumKingStartSquare=square;
+  }
+  if(!bumbumKingSquare||!bumbumKingStartSquare)return;
   selected=null;bumbumAnimationStage=1;drawGame();
   $("#gameStatus").textContent="Bumbum wyciąga rękę po Twojego króla…";
   setTimeout(()=>{
    if(!gameStarted||bot!==0||bumbumWins)return;
    bumbumAnimationStage=2;drawGame();
-   $("#gameStatus").textContent="Bumbum podnosi Twojego króla!";
-   setTimeout(()=>{
-    if(!gameStarted||bot!==0||bumbumWins)return;
-    chess.remove(bumbumKingSquare);bumbumWins=true;bumbumAnimationStage=3;drawGame();
-    $("#gameStatus").textContent="MAT! Bumbum zabiera Twojego króla i wygrywa. 💀";
-   },700);
-  },700);
+   $("#gameStatus").textContent="Król Bumbuma rusza w stronę Twojego króla!";
+   const boardEl=$("#gameBoard .chessboard"),fromEl=boardEl&&boardEl.querySelector('[data-sq="'+bumbumKingStartSquare+'"]'),toEl=boardEl&&boardEl.querySelector('[data-sq="'+bumbumKingSquare+'"]');
+   if(!boardEl||!fromEl||!toEl){finishBumbumCapture();return}
+   const pieceEl=fromEl.querySelector(".piece-glyph");
+   if(pieceEl)pieceEl.style.opacity="0";
+   const moving=document.createElement("span");
+   moving.className="bumbum-moving-king piece-glyph "+(botColor==="w"?"piece-white":"piece-black");
+   moving.textContent="♚";moving.setAttribute("aria-label","Król Bumbuma");
+   const fromRect=fromEl.getBoundingClientRect(),boardRect=boardEl.getBoundingClientRect();
+   moving.style.left=(fromRect.left-boardRect.left+boardEl.scrollLeft)+"px";
+   moving.style.top=(fromRect.top-boardRect.top+boardEl.scrollTop)+"px";
+   boardEl.appendChild(moving);
+   const toRect=toEl.getBoundingClientRect();
+   const x=toRect.left-fromRect.left,y=toRect.top-fromRect.top;
+   const animation=moving.animate([{transform:"translate(0,0) scale(1)"},{transform:"translate("+x+"px,"+y+"px) scale(1.12)"}],{duration:1100,easing:"cubic-bezier(.2,.75,.25,1)",fill:"forwards"});
+   animation.onfinish=()=>{moving.remove();finishBumbumCapture()};
+  },650);
+  function finishBumbumCapture(){
+   if(!gameStarted||bot!==0||bumbumWins)return;
+   chess.remove(bumbumKingSquare);bumbumWins=true;bumbumAnimationStage=3;drawGame();
+   $("#gameStatus").textContent="MAT! Król Bumbuma zbił Twojego króla. 💀";
+  }
   return;
  }
  const moves=chess.moves({verbose:true});
